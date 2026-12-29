@@ -18,7 +18,7 @@ import {
   tickExamClock,
 } from './domain/exam.js';
 import { replayGame } from './domain/game.js';
-import { getOpeningBookMoves, parsePgnCollection } from './domain/pgn.js';
+import { getOpeningBookMoves, parsePgnCollection, splitPgnGames } from './domain/pgn.js';
 import { chooseEngineMove, getProfileForOpponent } from './engine/stockfishClient.js';
 import { playMoveSound } from './utils/sound.js';
 
@@ -147,8 +147,16 @@ export default function App() {
           (manifest.collections || []).map(async (collection) => {
             const res = await fetch(`${BASE}puzzles/${collection.file}`);
             if (!res.ok) throw new Error(`${collection.file} 读取失败`);
-            const { games } = parsePgnCollection(await res.text());
-            return gamesToPuzzles(games, { idPrefix: `repo-${collection.id}`, fallbackCategory: collection.category || '杀王练习', source: 'repo' });
+            const text = await res.text();
+            const chunks = splitPgnGames(text);
+            // 大题库分批解析并让步给浏览器渲染，避免一次性阻塞主线程约2秒
+            const allGames = [];
+            for (let i = 0; i < chunks.length; i += 100) {
+              const { games } = parsePgnCollection(chunks.slice(i, i + 100).join('\n\n'));
+              allGames.push(...games);
+              await new Promise((resolve) => setTimeout(resolve, 0));
+            }
+            return gamesToPuzzles(allGames, { idPrefix: `repo-${collection.id}`, fallbackCategory: collection.category || '杀王练习', source: 'repo' });
           }),
         );
         if (!cancelled) setRepositoryPuzzles(results.flat());

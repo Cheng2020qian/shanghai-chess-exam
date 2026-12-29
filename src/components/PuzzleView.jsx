@@ -36,7 +36,7 @@ function MovePairs({ sans }) {
   for (let i = 0; i < sans.length; i += 2) {
     pairs.push({ num: Math.floor(i / 2) + 1, w: sans[i], b: sans[i + 1] || '' });
   }
-  if (!pairs.length) return <div className="empty-state">轮到你走第一步。试着先找将军、吃子或威胁。</div>;
+  if (!pairs.length) return <div className="empty-state">轮到你走第一步。请仔细观察当前局面。</div>;
   return (
     <div className="move-table">
       {pairs.map((p) => (
@@ -109,7 +109,7 @@ function PuzzlePlayer({ puzzle, index, total, solvedStatus, onSolved, onPrev, on
     const pieceNames = { p: '兵', n: '马', b: '象', r: '车', q: '后', k: '王' };
     const text = puzzle.comments?.[ply + 1]
       || (expectedUci ? `观察 ${expectedUci.slice(0, 2)} 格的${pieceNames[fallbackPiece?.type || 'p'] || '子力'}，想想它怎样配合其它棋子。` : '');
-    setHintText(text || puzzle.notes || '优先检查所有带“将军”效果的走法。');
+    setHintText(text || '先列出所有强制性的候选着法（将军、吃子、直接攻击），再逐一推演后果。');
   };
 
   const handleDemo = () => {
@@ -197,7 +197,11 @@ function PuzzlePlayer({ puzzle, index, total, solvedStatus, onSolved, onPrev, on
         <section className="card puzzle-status-card">
           <div className="puzzle-tag-row">
             <span className="tag tag-green">{puzzle.category}</span>
-            {puzzle.levelTag && <span className="muted-text">建议 {puzzle.levelTag}</span>}
+            {puzzle.rating ? (
+              <span className="muted-text">难度评分 {puzzle.rating}</span>
+            ) : puzzle.levelTag ? (
+              <span className="muted-text">建议 {puzzle.levelTag}</span>
+            ) : null}
           </div>
           <h2 className="puzzle-title">{puzzle.title}</h2>
           <p className="puzzle-goal">
@@ -281,12 +285,18 @@ export function PuzzleView({
   const [activeId, setActiveId] = useState(null);
   const [showHelp, setShowHelp] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [page, setPage] = useState(0);
+  const [jumpText, setJumpText] = useState('');
   const fileInputRef = useRef(null);
+  const PAGE_SIZE = 40;
 
   const allPuzzles = useMemo(() => [...importedPuzzles, ...repositoryPuzzles], [importedPuzzles, repositoryPuzzles]);
   const categories = useMemo(() => {
-    const extras = [...new Set(allPuzzles.map((p) => p.category))].filter((c) => !['一步杀', '两步杀', '三步杀'].includes(c));
-    return ['全部', '一步杀', '两步杀', '三步杀', ...extras, '本机导入'];
+    const base = ['一步杀', '两步杀', '三步杀'];
+    const extras = [...new Set(allPuzzles.map((p) => p.category))].filter((c) => !base.includes(c));
+    const volumes = extras.filter((c) => c.startsWith('第') && c.includes('册'));
+    const others = extras.filter((c) => !volumes.includes(c));
+    return ['全部', ...volumes, ...base, ...others, '本机导入'];
   }, [allPuzzles]);
 
   const filtered = useMemo(() => {
@@ -300,8 +310,19 @@ export function PuzzleView({
     if (!filtered.some((p) => p.id === activeId)) setActiveId(filtered[0].id);
   }, [filtered, activeId]);
 
+  useEffect(() => { setPage(0); }, [filter]);
+
   const activeIndex = Math.max(0, filtered.findIndex((p) => p.id === activeId));
   const activePuzzle = filtered[activeIndex] || null;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount - 1);
+  const pageItems = filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
+
+  const selectByIndex = (idx) => {
+    if (idx < 0 || idx >= filtered.length) return;
+    setPage(Math.floor(idx / PAGE_SIZE));
+    setActiveId(filtered[idx].id);
+  };
 
   useEffect(() => {
     try { localStorage.setItem(SOLVED_KEY, JSON.stringify(solvedMap)); } catch { /* 忽略存储上限 */ }
@@ -352,7 +373,7 @@ export function PuzzleView({
         <div>
           <p className="eyebrow">棋谱解题 · 可导入 PGN 题库</p>
           <h1>读透局面，<br />像巫师一样找到制胜一招。</h1>
-          <p>从一步杀到多步连将：你走出正解，对手自动应招。支持导入自定义 PGN 解题文件，每段棋谱以正解主线作为答案。</p>
+          <p>从一步杀到多步连将：你走出正解，对手自动应招。内置蓝宝书式分级混编题（不提前透露是将杀还是得子），支持导入自定义 PGN 解题文件。大题库来源：Lichess puzzle database（CC0 1.0 开放许可）。</p>
         </div>
         <div className="study-hero-actions">
           <button type="button" className="btn btn-primary btn-lg" onClick={() => fileInputRef.current?.click()}>
@@ -381,21 +402,25 @@ export function PuzzleView({
 
       <div className="study-filter-bar">
         <div className="filter-pills">
-          {categories.map((cat) => (
-            <button
-              type="button"
-              key={cat}
-              className={`filter-pill${filter === cat ? ' active' : ''}`}
-              onClick={() => setFilter(cat)}
-            >
-              {cat}
-              {cat === '本机导入' && importedPuzzles.length > 0 && <span>{importedPuzzles.length}</span>}
-            </button>
-          ))}
+          {categories.map((cat) => {
+            const count = cat === '全部' ? allPuzzles.length : cat === '本机导入' ? importedPuzzles.length : allPuzzles.filter((p) => p.category === cat).length;
+            if (cat === '本机导入' && count === 0) return null;
+            return (
+              <button
+                type="button"
+                key={cat}
+                className={`filter-pill${filter === cat ? ' active' : ''}`}
+                onClick={() => setFilter(cat)}
+              >
+                {cat}
+                {count > 0 && <span>{count}</span>}
+              </button>
+            );
+          })}
         </div>
         <span className="muted-text">
           <Trophy size={14} style={{ verticalAlign: '-2px' }} /> 已解出 {solvedCount} / {allPuzzles.length} 题
-          {puzzlesLoading ? ' · 正在读取内置题库…' : ''}
+          {puzzlesLoading ? ' · 正在分批读取内置题库…' : ''}
         </span>
       </div>
 
@@ -410,16 +435,24 @@ export function PuzzleView({
             <strong>题目列表</strong>
             <small>{filtered.length} 题</small>
           </div>
+          {filtered.length > PAGE_SIZE && (
+            <div className="puzzle-pager-controls">
+              <button type="button" disabled={safePage <= 0} onClick={() => setPage((p) => Math.max(0, p - 1))} aria-label="上一页题号">‹</button>
+              <span>{safePage + 1}/{pageCount}</span>
+              <button type="button" disabled={safePage >= pageCount - 1} onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))} aria-label="下一页题号">›</button>
+            </div>
+          )}
           <div className="puzzle-grid">
-            {filtered.map((p, i) => {
+            {pageItems.map((p) => {
               const st = solvedMap[p.id];
+              const i = filtered.findIndex((item) => item.id === p.id);
               return (
                 <button
                   type="button"
                   key={p.id}
-                  title={p.title}
+                  title={`第 ${i + 1} 题 · ${p.title}`}
                   className={`puzzle-cell${p.id === activePuzzle?.id ? ' active' : ''}${st ? ' solved' : ''}`}
-                  onClick={() => setActiveId(p.id)}
+                  onClick={() => selectByIndex(i)}
                 >
                   {st ? <CheckCircle2 size={14} /> : <Swords size={13} />}
                   <span>{i + 1}</span>
@@ -427,6 +460,30 @@ export function PuzzleView({
               );
             })}
           </div>
+          {filtered.length > 0 && (
+            <form
+              className="puzzle-jump-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const target = Number(jumpText);
+                if (Number.isFinite(target) && target >= 1) {
+                  selectByIndex(Math.min(filtered.length, Math.floor(target)) - 1);
+                  setJumpText('');
+                }
+              }}
+            >
+              <input
+                type="number"
+                min={1}
+                max={filtered.length}
+                value={jumpText}
+                placeholder={`1–${filtered.length}`}
+                onChange={(e) => setJumpText(e.target.value)}
+                aria-label="跳转题号"
+              />
+              <button type="submit" className="btn btn-secondary btn-sm">跳转</button>
+            </form>
+          )}
           {!puzzlesLoading && !filtered.length && (
             <div className="empty-state">
               当前分类还没有题目。点上方“导入解题 PGN”添加，或把文件直接拖进本页。
@@ -455,8 +512,8 @@ export function PuzzleView({
             total={filtered.length}
             solvedStatus={solvedMap[activePuzzle.id]}
             onSolved={handleSolved}
-            onPrev={() => { if (activeIndex > 0) setActiveId(filtered[activeIndex - 1].id); }}
-            onNext={() => { if (activeIndex < filtered.length - 1) setActiveId(filtered[activeIndex + 1].id); }}
+            onPrev={() => { if (activeIndex > 0) selectByIndex(activeIndex - 1); }}
+            onNext={() => { if (activeIndex < filtered.length - 1) selectByIndex(activeIndex + 1); }}
             boardTheme={boardTheme}
             pieceSet={pieceSet}
             soundEnabled={soundEnabled}

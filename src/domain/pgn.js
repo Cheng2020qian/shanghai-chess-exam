@@ -58,6 +58,8 @@ export function parsePgnCollection(text) {
         date: headers.Date || '',
         levelTag: headers.Level || '',
         puzzleCategory: headers.Category || '',
+        puzzleId: headers.PuzzleId || '',
+        puzzleRating: headers.PuzzleRating || '',
         notes: headers.Notes || headers.Annotation || '',
         initialFen: startFen,
         moves: sans,

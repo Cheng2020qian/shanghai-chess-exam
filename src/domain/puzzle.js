@@ -9,10 +9,11 @@ export function puzzleFromGame(game, { idPrefix = 'pz', source = 'repo', fallbac
     return null;
   }
   return {
-    id: `${idPrefix}-${game.id || index}`,
+    id: `${idPrefix}-${game.puzzleId || game.id || index}`,
     title: game.event || `解题练习 ${index + 1}`,
     category: game.puzzleCategory || game.levelTag || fallbackCategory,
     levelTag: game.levelTag || '',
+    rating: Number(game.puzzleRating) || null,
     initialFen: game.initialFen,
     uciMoves: [...game.uciMoves],
     sans: [...game.moves],
@@ -72,8 +73,10 @@ export function evaluatePuzzleMove(puzzle, ply, move) {
   } catch {
     return { correct: false, error: '这一步不符合国际象棋规则', position };
   }
-  if (moveToUci(applied) !== puzzle.uciMoves[ply]) {
-    return { correct: false, error: '这步没有抓住要点，再观察一下对方王的出路。', position };
+  // 一步解题允许另一种合法杀法（蓝宝书式一步杀惯例）
+  const isAlternativeMate = puzzle.uciMoves.length === 1 && chess.isCheckmate();
+  if (moveToUci(applied) !== puzzle.uciMoves[ply] && !isAlternativeMate) {
+    return { correct: false, error: '这步不是最佳着法，再比较一下其它候选着法的变化。', position };
   }
   const nextPly = ply + 1;
   const solved = nextPly >= puzzle.uciMoves.length;

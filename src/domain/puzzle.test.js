@@ -8,23 +8,67 @@ import { applyPuzzleSolutionStep, evaluatePuzzleMove, gamesToPuzzles, getPuzzleP
 describe('棋谱解题模块', () => {
   const manifest = JSON.parse(fs.readFileSync(path.resolve('public/puzzles/manifest.json'), 'utf8'));
   const repoPuzzles = [];
+  const matePuzzles = [];
   for (const col of manifest.collections) {
     const text = fs.readFileSync(path.resolve('public/puzzles', col.file), 'utf8');
     const { games, errors } = parsePgnCollection(text);
     expect(errors).toEqual([]);
-    repoPuzzles.push(...gamesToPuzzles(games, { idPrefix: col.id, fallbackCategory: col.category }));
+    const list = gamesToPuzzles(games, { idPrefix: col.id, fallbackCategory: col.category });
+    repoPuzzles.push(...list);
+    if (!col.id.startsWith('bank-')) matePuzzles.push(...list);
   }
 
-  it('内置题库全部解析成功，且都是可完成将杀的奇数步主线', () => {
-    expect(repoPuzzles.length).toBeGreaterThanOrEqual(12);
-    const categories = new Set(repoPuzzles.map((p) => p.category));
-    expect(categories.has('一步杀')).toBe(true);
-    expect(categories.has('两步杀')).toBe(true);
+  it('内置题库与两册 Lichess 题全部解析成功，数量准确且主线可走完', () => {
+    expect(matePuzzles.length).toBe(14);
+    const vol04 = repoPuzzles.filter((p) => p.category === '第04册 · 晋升4级');
+    const vol03 = repoPuzzles.filter((p) => p.category === '第03册 · 晋升3级');
+    expect(vol04.length).toBe(600);
+    expect(vol03.length).toBe(406); // 已去掉与第04册重复的 194 个解题局面
+    expect(repoPuzzles.length).toBe(1020);
+
     for (const p of repoPuzzles) {
       expect(p.uciMoves.length % 2).toBe(1);
+      expect(new Chess(p.initialFen).turn()).toBe(p.solverColor);
       const end = getPuzzlePosition(p, p.uciMoves.length);
-      expect(end.isMate).toBe(true);
+      expect(end.playedSans.length).toBe(p.uciMoves.length);
     }
+    for (const p of matePuzzles) {
+      expect(getPuzzlePosition(p, p.uciMoves.length).isMate).toBe(true);
+    }
+  });
+
+  it('Lichess 蓝宝书式题库不泄露题型标签（Themes/PuzzleType 不上题面）且携带难度评分', () => {
+    const bank = repoPuzzles.filter((p) => p.rating);
+    expect(bank.length).toBe(1006);
+    for (const p of bank) {
+      expect(p.rating).toBeGreaterThanOrEqual(1200);
+      expect(p.rating).toBeLessThanOrEqual(1450);
+      expect(p.category).not.toMatch(/mate|win|得子|优势/i);
+      expect(p.title).not.toMatch(/mate|得子|优势/i);
+      expect(p).not.toHaveProperty('themes');
+      expect(p).not.toHaveProperty('puzzleType');
+    }
+  });
+
+  it('一步解题题接受另一种合法杀法', () => {
+    const fen = '7k/5K2/6Q1/8/8/8/8/8 w - - 0 1';
+    const chess = new Chess(fen);
+    const mates = chess.moves().filter((m) => m.includes('#'));
+    expect(mates.length).toBeGreaterThan(1);
+    const mainSan = mates[0];
+    const altSan = mates[1];
+    const c2 = new Chess(fen);
+    const altUci = c2.move(altSan);
+    const uciOf = (m) => m.from + m.to + (m.promotion || '');
+    const mainVerbose = new Chess(fen).move(mainSan);
+    const fakeGame = {
+      event: '双解测试', initialFen: fen, uciMoves: [uciOf(mainVerbose)], moves: [mainSan],
+      comments: {}, notes: '', pgn: '', puzzleCategory: '一步杀',
+    };
+    const p = gamesToPuzzles([fakeGame], { idPrefix: 'alt' })[0];
+    const res = evaluatePuzzleMove(p, 0, { from: altUci.from, to: altUci.to });
+    expect(res.correct).toBe(true);
+    expect(res.solved).toBe(true);
   });
 
   it('错误着法被拒绝且局面回退，按正解走能通关（含对手自动应招）', () => {

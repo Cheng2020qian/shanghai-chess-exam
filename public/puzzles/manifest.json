@@ -16,6 +16,25 @@
       "category": "三步杀",
       "description": "两步杀进阶与三步连将挑战，练习连续计算。",
       "count": 4
+    },
+    {
+      "id": "bank-vol04",
+      "title": "第04册 · 晋升4级（5级升4级）",
+      "file": "bank-vol04-promote-4.pgn",
+      "category": "第04册 · 晋升4级",
+      "description": "Lichess 谜题评分 1200–1350，得子与将杀混编、不提示题型，共 600 题（保留该册全部不重复题）。",
+      "count": 600,
+      "ratingRange": "1200–1350"
+    },
+    {
+      "id": "bank-vol03",
+      "title": "第03册 · 晋升3级（4级升3级）",
+      "file": "bank-vol03-promote-3.pgn",
+      "category": "第03册 · 晋升3级",
+      "description": "Lichess 谜题评分 1300–1450，已去除与第04册重复的解题局面，保留独有题。",
+      "count": 406,
+      "ratingRange": "1300–1450"
     }
-  ]
+  ],
+  "source": "内置将杀题 + Lichess puzzle database (CC0 1.0)"
 }
