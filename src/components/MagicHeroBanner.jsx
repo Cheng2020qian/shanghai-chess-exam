@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Shuffle, Wand2 } from 'lucide-react';
 import { randomHeroPair } from '../domain/quotes.js';
 
-export function MagicHeroBanner({ eyebrow, caption, className = '' }) {
+export function MagicHeroBanner({ eyebrow, className = '' }) {
   const [pair, setPair] = useState(() => randomHeroPair());
   const lastIndexRef = useRef(pair.index);
   const base = import.meta.env.BASE_URL || './';
@@ -25,7 +25,6 @@ export function MagicHeroBanner({ eyebrow, caption, className = '' }) {
           <button type="button" className="magic-reroll-btn" onClick={reroll}>
             <Shuffle size={14} /> 换一句台词
           </button>
-          {caption && <span className="magic-hero-caption">{caption}</span>}
         </div>
       </div>
     </section>

@@ -9,6 +9,18 @@ import { LoginScreen } from './components/LoginScreen.jsx';
 import { gamesToPuzzles } from './domain/puzzle.js';
 import { ThemeModal } from './components/ThemeModal.jsx';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
+import { BadgeIcon } from './components/BadgeIcon.jsx';
+import { BadgeBoxModal, BadgeUnlockToast } from './components/BadgeBoxModal.jsx';
+import {
+  BADGES,
+  applyExamHistory,
+  applyPuzzleSolved,
+  applyStudyProgress,
+  computeMetrics,
+  getUnlockedBadgeIds,
+  mergeGrowth,
+  pickFeaturedBadge,
+} from './domain/badges.js';
 import { BOARD_THEMES, GRADE_LABELS, LEVELS, PIECE_SETS, getLevel } from './domain/levels.js';
 import {
   confirmPromotion,
@@ -42,14 +54,23 @@ function buildInitialState(currentUser) {
       },
     };
   }
+  const promotions = Array.isArray(saved.promotions) ? saved.promotions : [];
+  const examRecords = Array.isArray(saved.examRecords) ? saved.examRecords : [];
+  const growth = mergeGrowth(saved.growth);
+  // 老档案升级：首次进入时把已达成的考级/升级类徽章一并点亮（不弹窗打扰）
+  const unlockedBadges = [...new Set([...(saved.unlockedBadges || []), ...getUnlockedBadgeIds(computeMetrics(growth, examRecords, promotions))])];
   return {
     currentGradeId: saved.currentGradeId || 'none',
     boardTheme: BOARD_THEMES.some((t) => t.id === saved.boardTheme) ? saved.boardTheme : 'gryffindor',
     pieceSet: PIECE_SETS.some((s) => s.id === saved.pieceSet) ? saved.pieceSet : 'wizard',
     soundEnabled: saved.soundEnabled !== false,
-    promotions: Array.isArray(saved.promotions) ? saved.promotions : [],
-    examRecords: Array.isArray(saved.examRecords) ? saved.examRecords : [],
+    promotions,
+    examRecords,
     activeExam,
+    growth,
+    unlockedBadges,
+    seenBadges: Array.isArray(saved.seenBadges) ? saved.seenBadges : [],
+    featuredBadgeId: saved.featuredBadgeId || null,
   };
 }
 
@@ -109,6 +130,14 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
   const [soundEnabled, setSoundEnabled] = useState(initial.soundEnabled);
   const [promotions, setPromotions] = useState(initial.promotions);
   const [examRecords, setExamRecords] = useState(initial.examRecords);
+  const [growth, setGrowth] = useState(initial.growth);
+  const [unlockedBadges, setUnlockedBadges] = useState(initial.unlockedBadges);
+  const [seenBadges, setSeenBadges] = useState(initial.seenBadges);
+  const [featuredBadgeId, setFeaturedBadgeId] = useState(initial.featuredBadgeId);
+  const [badgeBoxOpen, setBadgeBoxOpen] = useState(false);
+  const [pendingUnlocks, setPendingUnlocks] = useState([]);
+  const prevPendingCountRef = useRef(0);
+  const unlockToastTimer = useRef(null);
   const [activeExam, setActiveExam] = useState(initial.activeExam);
   const examRef = useRef(activeExam);
   examRef.current = activeExam;
@@ -131,8 +160,59 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
   useEffect(() => {
     saveStudentProfile(currentUser, {
       currentGradeId, boardTheme, pieceSet, soundEnabled, promotions, examRecords, activeExam,
+      growth, unlockedBadges, seenBadges, featuredBadgeId,
     });
-  }, [currentUser, currentGradeId, boardTheme, pieceSet, soundEnabled, promotions, examRecords, activeExam]);
+  }, [currentUser, currentGradeId, boardTheme, pieceSet, soundEnabled, promotions, examRecords, activeExam, growth, unlockedBadges, seenBadges, featuredBadgeId]);
+
+  const badgeMetrics = useMemo(() => computeMetrics(growth, examRecords, promotions), [growth, examRecords, promotions]);
+
+  // 考级每轮结算后同步胜/和/负与连胜成长统计
+  useEffect(() => {
+    setGrowth((prev) => applyExamHistory(prev, activeExam));
+  }, [activeExam]);
+
+  // 统一检查徽章解锁：新解锁时点亮并存入待庆祝队列
+  useEffect(() => {
+    const nowUnlocked = getUnlockedBadgeIds(badgeMetrics);
+    const fresh = nowUnlocked.filter((id) => !unlockedBadges.includes(id));
+    if (!fresh.length) return;
+    setUnlockedBadges(nowUnlocked);
+    setPendingUnlocks((prev) => {
+      const existing = new Set(prev.map((b) => b.id));
+      const items = fresh.filter((id) => !existing.has(id)).map((id) => BADGES.find((b) => b.id === id)).filter(Boolean);
+      return [...prev, ...items];
+    });
+  }, [badgeMetrics, unlockedBadges]);
+
+  useEffect(() => {
+    if (prevPendingCountRef.current === 0 && pendingUnlocks.length > 0) {
+      playMoveSound('win', soundEnabled);
+      clearTimeout(unlockToastTimer.current);
+      unlockToastTimer.current = setTimeout(() => setPendingUnlocks([]), 9000);
+    }
+    prevPendingCountRef.current = pendingUnlocks.length;
+  }, [pendingUnlocks, soundEnabled]);
+
+  useEffect(() => () => clearTimeout(unlockToastTimer.current), []);
+
+  const handlePuzzleSolved = useCallback((id, quality) => {
+    setGrowth((prev) => applyPuzzleSolved(prev, id, quality));
+  }, []);
+
+  const handleStudyGame = useCallback((gameId) => {
+    setGrowth((prev) => applyStudyProgress(prev, gameId));
+  }, []);
+
+  const handleMarkBadgesSeen = useCallback(() => {
+    setSeenBadges((prev) => {
+      const merged = new Set([...prev, ...unlockedBadges]);
+      return merged.size === prev.length ? prev : [...merged];
+    });
+  }, [unlockedBadges]);
+
+  const effectiveFeaturedId = pickFeaturedBadge(unlockedBadges, featuredBadgeId);
+  const featuredBadgeObj = BADGES.find((b) => b.id === effectiveFeaturedId) || null;
+  const hasUnseenBadges = unlockedBadges.some((id) => !seenBadges.includes(id));
 
   // 每场考级首次完赛时写入该学生的历史考级记录
   useEffect(() => {
@@ -375,8 +455,21 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
 
         <div className="topbar-actions">
           <span className="top-user-chip" title="当前登录选手（切换选手请退出登录）">
-            <UserRound size={14} /> {currentUser}
+            <UserRound size={14} /> <span className="top-user-name">{currentUser}</span>
+            {featuredBadgeObj && <BadgeIcon badge={featuredBadgeObj} unlocked size={24} className="worn-mini-badge" />}
           </span>
+          <button
+            type="button"
+            className={`top-badge-btn${hasUnseenBadges ? ' has-new' : ''}`}
+            onClick={() => { setBadgeBoxOpen(true); setPendingUnlocks([]); }}
+            title="打开魔法徽章收藏盒"
+            aria-label={`打开徽章盒，已解锁${unlockedBadges.length}枚`}
+          >
+            <BadgeIcon badge={featuredBadgeObj || BADGES[0]} unlocked={Boolean(featuredBadgeObj)} size={24} />
+            <span className="top-badge-label">徽章盒</span>
+            <em>{unlockedBadges.length}</em>
+            {hasUnseenBadges && <i className="badge-unread-dot" aria-hidden="true" />}
+          </button>
           <label className="top-select-chip grade-chip" title="选择当前级位，切换对应考级页面">
             <ShieldCheck size={15} />
             <select
@@ -469,6 +562,8 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
           pieceSet={pieceSet}
           soundEnabled={soundEnabled}
           onOpenTheme={() => setThemeOpen(true)}
+          studentName={currentUser}
+          onPuzzleSolved={handlePuzzleSolved}
         />
       )}
 
@@ -480,6 +575,7 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
           pieceSet={pieceSet}
           onOpenTheme={() => setThemeOpen(true)}
           onNotify={notify}
+          onStudyGame={handleStudyGame}
         />
       )}
 
@@ -509,6 +605,24 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
             if (patch.pieceSet) setPieceSet(patch.pieceSet);
           }}
           onClose={() => setThemeOpen(false)}
+        />
+      )}
+      {badgeBoxOpen && (
+        <BadgeBoxModal
+          studentName={currentUser}
+          metrics={badgeMetrics}
+          unlockedIds={unlockedBadges}
+          featuredId={effectiveFeaturedId}
+          onSelectFeatured={(id) => { setFeaturedBadgeId(id); notify('已佩戴到姓名旁'); }}
+          onMarkSeen={handleMarkBadgesSeen}
+          onClose={() => setBadgeBoxOpen(false)}
+        />
+      )}
+      {!badgeBoxOpen && (
+        <BadgeUnlockToast
+          badges={pendingUnlocks}
+          onOpenBox={() => { setBadgeBoxOpen(true); setPendingUnlocks([]); }}
+          onDismiss={() => { setPendingUnlocks([]); handleMarkBadgesSeen(); }}
         />
       )}
       <ConfirmDialog dialog={dialog} onCancel={() => setDialog(null)} />

@@ -1,3 +1,5 @@
+import { defaultGrowth, mergeGrowth } from '../domain/badges.js';
+
 const SESSION_KEY = 'chase-me:session-user';
 const INDEX_KEY = 'chase-me:student-index';
 const LEGACY_KEY = 'sh-chess-exam:v3';
@@ -16,6 +18,10 @@ export function defaultStudentProfile() {
     promotions: [],
     activeExam: null,
     examRecords: [],
+    growth: defaultGrowth(),
+    unlockedBadges: [],
+    seenBadges: [],
+    featuredBadgeId: null,
   };
 }
 
@@ -51,11 +57,23 @@ export function getStudentProfile(name) {
   const base = defaultStudentProfile();
   const saved = readJson(studentStorageKey(name), null);
   if (saved && typeof saved === 'object') {
+    const growth = mergeGrowth(saved.growth);
+    if (!saved.growth) {
+      const legacySolved = readJson('chase-me:solved-puzzles:v1', {});
+      if (legacySolved && typeof legacySolved === 'object') {
+        growth.solvedIds = Object.keys(legacySolved);
+        growth.cleanIds = Object.keys(legacySolved).filter((k) => legacySolved[k] === 'clean');
+      }
+    }
     return {
       ...base,
       ...saved,
       examRecords: Array.isArray(saved.examRecords) ? saved.examRecords : [],
       promotions: Array.isArray(saved.promotions) ? saved.promotions : [],
+      growth,
+      unlockedBadges: Array.isArray(saved.unlockedBadges) ? saved.unlockedBadges : [],
+      seenBadges: Array.isArray(saved.seenBadges) ? saved.seenBadges : [],
+      featuredBadgeId: saved.featuredBadgeId || null,
     };
   }
   // 首次为该姓名建档时沿用本机外观/音效偏好

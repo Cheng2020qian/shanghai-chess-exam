@@ -24,6 +24,7 @@ export function StudyView({
   pieceSet,
   onOpenTheme,
   onNotify,
+  onStudyGame,
 }) {
   const allGames = repositoryGames;
   const [activeGameId, setActiveGameId] = useState(null);
@@ -48,6 +49,12 @@ export function StudyView({
   }, [filteredGames, activeGameId]);
 
   const activeGame = allGames.find((game) => game.id === activeGameId) || filteredGames[0] || null;
+
+  // 研习至少推进 10 步（不足 10 步的小棋谱看至末尾）才计入研习盘数
+  useEffect(() => {
+    if (!activeGame || !activeGame.moves.length || ply <= 0) return;
+    if (ply >= Math.min(10, activeGame.moves.length)) onStudyGame?.(activeGame.id);
+  }, [activeGame, ply, onStudyGame]);
 
   useEffect(() => {
     if (!playing || !activeGame) return undefined;
@@ -86,10 +93,7 @@ export function StudyView({
 
   return (
     <div className="study-page">
-      <MagicHeroBanner
-        eyebrow="棋谱研习 · 名局精讲与开局主线"
-        caption={`精选线上棋谱 ${loading ? '读取中…' : `${allGames.length} 盘`} · 金色箭头标识棋子行进路径`}
-      />
+      <MagicHeroBanner eyebrow="棋谱研习 · 名局精讲与开局主线" />
 
       <div className="study-filter-bar">
         <div className="filter-pills">

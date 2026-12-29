@@ -266,8 +266,13 @@ export function PuzzleView({
   pieceSet,
   soundEnabled,
   onOpenTheme,
+  studentName = '',
+  onPuzzleSolved,
 }) {
+  const solvedKey = `${SOLVED_KEY}:${encodeURIComponent(studentName || 'default')}`;
   const [solvedMap, setSolvedMap] = useState(() => {
+    const scoped = loadJson(solvedKey, null);
+    if (scoped && typeof scoped === 'object') return scoped;
     const map = loadJson(SOLVED_KEY, {});
     return map && typeof map === 'object' ? map : {};
   });
@@ -311,21 +316,19 @@ export function PuzzleView({
   };
 
   useEffect(() => {
-    try { localStorage.setItem(SOLVED_KEY, JSON.stringify(solvedMap)); } catch { /* 忽略存储上限 */ }
-  }, [solvedMap]);
+    try { localStorage.setItem(solvedKey, JSON.stringify(solvedMap)); } catch { /* 忽略存储上限 */ }
+  }, [solvedMap, solvedKey]);
 
   const handleSolved = useCallback((id, quality) => {
     setSolvedMap((prev) => (prev[id] === 'clean' ? prev : { ...prev, [id]: quality }));
-  }, []);
+    onPuzzleSolved?.(id, quality);
+  }, [onPuzzleSolved]);
 
   const solvedCount = allPuzzles.filter((p) => solvedMap[p.id]).length;
 
   return (
     <div className="puzzle-page">
-      <MagicHeroBanner
-        eyebrow="棋谱解题 · 魔法思维训练营"
-        caption={`内置题库统一由后台更新（当前共 ${allPuzzles.length} 题）· 金色箭头标识行进路径`}
-      />
+      <MagicHeroBanner eyebrow="棋谱解题 · 魔法思维训练营" />
 
       <div className="study-filter-bar">
         <div className="filter-pills">

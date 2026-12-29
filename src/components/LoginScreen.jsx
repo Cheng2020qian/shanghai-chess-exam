@@ -32,7 +32,6 @@ export function LoginScreen({ onLogin, onOpenAdmin }) {
           <span className="slogan-crest"><Sparkles size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />HOGWARTS CHESS TRAINING</span>
           <h1>“It is our choices that show what we truly are, far more than our abilities.”</h1>
           <p className="login-author">— Albus Dumbledore · Harry Potter and the Chamber of Secrets</p>
-          <p className="login-desc">每次进入先登记姓名建立专属棋手档案。你的级位、升级记录、考级成绩与棋具外观都会独立保存，比赛棋盘与积分榜将显示你的姓名。</p>
         </section>
 
         <section className="login-card" aria-label="选手登录建档">
@@ -40,7 +39,6 @@ export function LoginScreen({ onLogin, onOpenAdmin }) {
             <span className="brand-mark"><Crown size={22} /></span>
             <div>
               <strong>Chase ME</strong>
-              <small>上海升级赛模拟 · 选手建档</small>
             </div>
           </div>
           <form

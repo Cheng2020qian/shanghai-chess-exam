@@ -48,13 +48,14 @@ export function AdminView({ onClose, onDataChanged }) {
   };
 
   const exportCsv = () => {
-    const header = ['姓名', '当前级位', '已升级次数', '完成考级场次', '通过场次', '通过率', '最后登录时间'];
+    const header = ['姓名', '当前级位', '已解锁徽章数', '已升级次数', '完成考级场次', '通过场次', '通过率', '最后登录时间'];
     const rows = students.map((s) => {
       const total = s.examRecords?.length || 0;
       const passed = (s.examRecords || []).filter((r) => r.passed).length;
       return [
         `"${String(s.name).replace(/"/g, '""')}"`,
         GRADE_LABELS[s.currentGradeId] || s.currentGradeId,
+        s.unlockedBadges?.length || 0,
         s.promotions?.length || 0,
         total,
         passed,
@@ -134,7 +135,7 @@ export function AdminView({ onClose, onDataChanged }) {
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>姓名</th><th>当前级位（可修改）</th><th>升级次数</th><th>考级记录</th><th>通过率</th><th>最近登录</th><th>操作</th>
+                  <th>姓名</th><th>当前级位（可修改）</th><th>徽章</th><th>升级次数</th><th>考级记录</th><th>通过率</th><th>最近登录</th><th>操作</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,6 +164,7 @@ export function AdminView({ onClose, onDataChanged }) {
                             {LEVELS.map((l) => <option key={l.id} value={l.id}>{l.grade}（升{l.nextGrade}）</option>)}
                           </select>
                         </td>
+                        <td><strong>{s.unlockedBadges?.length || 0}</strong> / 29</td>
                         <td>{s.promotions?.length || 0}</td>
                         <td>{records.length} 场（通过 {passedCount}）</td>
                         <td>{rate}</td>
@@ -195,7 +197,7 @@ export function AdminView({ onClose, onDataChanged }) {
                       </tr>
                       {expanded && (
                         <tr className="admin-detail-row">
-                          <td colSpan={7}>
+                          <td colSpan={8}>
                             <div className="admin-detail-grid">
                               <div>
                                 <strong>升级记录</strong>

@@ -433,7 +433,7 @@ export function ExamView({
         <div className="hero-slogan">
           <span className="slogan-crest">{houseInfo.crest}</span>
           <h1 className="house-motto">{houseInfo.motto}</h1>
-          <p className="house-subline">{houseInfo.subline} · 当前学院：{houseInfo.shortName}（在外观中切换）</p>
+          <p className="house-subline">{houseInfo.subline}</p>
         </div>
       </section>
 
