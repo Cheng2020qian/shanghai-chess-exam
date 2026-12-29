@@ -416,16 +416,17 @@ export function ExamView({
 
   return (
     <div className="exam-page">
-      <section className="exam-hero">
-        <div>
-          <p className="eyebrow light-eyebrow">上海升级赛 · 赛制与强度同步模拟</p>
-          <h1>把考级要下的每一盘，<br />提前在棋钟下走一遍。</h1>
-          <p className="hero-subtitle">40 人虚拟分组、瑞士制避让重复对手、真实升级分数线。下满规定轮次且达标后，亲手确认升一级。</p>
-        </div>
-        <div className="hero-stats">
-          <div><span>当前档案级位</span><strong>{profile.currentGradeLabel}</strong></div>
-          <div><span>已确认模拟升级</span><strong>{profile.promotions.length} <small>次</small></strong></div>
-          <div><span>依据规则</span><strong>2027.1 试行</strong></div>
+      <section className="exam-hero hero-banner">
+        <img
+          src={`${import.meta.env.BASE_URL || './'}images/hogwarts-banner.svg`}
+          alt="魔法学院古堡夜色与四大学院旗帜"
+          className="hero-banner-img"
+        />
+        <div className="hero-banner-scrim" aria-hidden="true" />
+        <div className="hero-slogan">
+          <span className="slogan-crest">四大学院 · 荣誉落子</span>
+          <h1>落子如施咒，<br />胜负源于选择</h1>
+          <p>真正的棋手，从不畏惧下一步棋。</p>
         </div>
       </section>
 
@@ -631,10 +632,7 @@ export function ExamView({
         </main>
       </div>
 
-      <section className="simulation-note">
-        <strong>模拟边界说明</strong>
-        <span>规程第3条写有“中途升级无望者作自然淘汰”，第4条规定2–5级七轮瑞士制、6–10级及无级五轮比赛。为落实你的练习目标，本模拟默认不提前淘汰，完成全部盘数后再判定升级。其它对局积分与配对模拟由本地算法生成，不代表官方编排或成绩录入。</span>
-      </section>
+
 
       {pgnPreview && (
         <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setPgnPreview(null); }}>

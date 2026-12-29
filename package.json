@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "generate:pgn": "node scripts/generate-pgn.mjs"
+    "generate:pgn": "node scripts/generate-pgn.mjs",
+    "generate:puzzles": "node scripts/generate-puzzles.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

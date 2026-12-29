@@ -57,6 +57,7 @@ export function parsePgnCollection(text) {
         eco: headers.ECO || '',
         date: headers.Date || '',
         levelTag: headers.Level || '',
+        puzzleCategory: headers.Category || '',
         notes: headers.Notes || headers.Annotation || '',
         initialFen: startFen,
         moves: sans,

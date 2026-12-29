@@ -3,6 +3,8 @@ import { Crown, Palette, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 import { ExamView } from './components/ExamView.jsx';
 import { StudyView } from './components/StudyView.jsx';
 import { RulesView } from './components/RulesView.jsx';
+import { PuzzleView } from './components/PuzzleView.jsx';
+import { gamesToPuzzles } from './domain/puzzle.js';
 import { ThemeModal } from './components/ThemeModal.jsx';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
 import { BOARD_THEMES, GRADE_LABELS, PIECE_SETS, getLevel } from './domain/levels.js';
@@ -76,6 +78,8 @@ export default function App() {
   const [repositoryGames, setRepositoryGames] = useState([]);
   const [importedGames, setImportedGames] = useState([]);
   const [pgnLoading, setPgnLoading] = useState(true);
+  const [repositoryPuzzles, setRepositoryPuzzles] = useState([]);
+  const [puzzlesLoading, setPuzzlesLoading] = useState(true);
   const [themeOpen, setThemeOpen] = useState(false);
   const [dialog, setDialog] = useState(null);
   const [toast, setToast] = useState(null);
@@ -128,6 +132,33 @@ export default function App() {
       }
     }
     loadPgnLibrary();
+    return () => { cancelled = true; };
+  }, [notify]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPuzzles() {
+      setPuzzlesLoading(true);
+      try {
+        const manifestRes = await fetch(`${BASE}puzzles/manifest.json`);
+        if (!manifestRes.ok) throw new Error('puzzle manifest 读取失败');
+        const manifest = await manifestRes.json();
+        const results = await Promise.all(
+          (manifest.collections || []).map(async (collection) => {
+            const res = await fetch(`${BASE}puzzles/${collection.file}`);
+            if (!res.ok) throw new Error(`${collection.file} 读取失败`);
+            const { games } = parsePgnCollection(await res.text());
+            return gamesToPuzzles(games, { idPrefix: `repo-${collection.id}`, fallbackCategory: collection.category || '杀王练习', source: 'repo' });
+          }),
+        );
+        if (!cancelled) setRepositoryPuzzles(results.flat());
+      } catch {
+        if (!cancelled) notify('内置解题题库读取失败，可手动导入解题 PGN');
+      } finally {
+        if (!cancelled) setPuzzlesLoading(false);
+      }
+    }
+    loadPuzzles();
     return () => { cancelled = true; };
   }, [notify]);
 
@@ -288,7 +319,7 @@ export default function App() {
         <button type="button" className="brand" onClick={() => setTab('exam')}>
           <span className="brand-mark"><Crown size={21} /></span>
           <span className="brand-text">
-            <strong>沪上棋阶</strong>
+            <strong>Chase ME</strong>
             <small>上海升级赛模拟练习</small>
           </span>
         </button>
@@ -296,6 +327,7 @@ export default function App() {
         <nav className="main-nav" aria-label="主导航">
           {[
             ['exam', '考级模拟'],
+            ['puzzle', '棋谱解题'],
             ['study', '棋谱研习'],
             ['rules', '赛制说明'],
           ].map(([id, label]) => (
@@ -373,6 +405,18 @@ export default function App() {
         />
       )}
 
+      {tab === 'puzzle' && (
+        <PuzzleView
+          repositoryPuzzles={repositoryPuzzles}
+          puzzlesLoading={puzzlesLoading}
+          boardTheme={boardTheme}
+          pieceSet={pieceSet}
+          soundEnabled={soundEnabled}
+          onOpenTheme={() => setThemeOpen(true)}
+          onNotify={notify}
+        />
+      )}
+
       {tab === 'study' && (
         <StudyView
           repositoryGames={repositoryGames}
@@ -396,8 +440,8 @@ export default function App() {
       )}
 
       <footer className="site-footer">
-        <span>沪上棋阶 · 面向上海学棋学生的考级模拟练习工具</span>
-        <span>赛制参考《2027年1月上海市国际象棋升级赛规程（试行）》 · 升级结果仅代表本机练习档案</span>
+        <span>免责声明：Chase ME 仅供个人学习与棋艺交流使用，非商业用途。所有模拟对局、AI 棋力参考、棋谱解题反馈与升级记录均为练习辅助，不代表官方考级成绩或证书效力。</span>
+        <span>赛制参考《2027年1月上海市国际象棋升级赛规程（试行）》 · 正式考试信息以官方通知为准</span>
       </footer>
 
       {themeOpen && (

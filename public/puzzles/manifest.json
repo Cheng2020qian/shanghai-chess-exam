@@ -1,0 +1,21 @@
+{
+  "updatedAt": "2026-12-29",
+  "collections": [
+    {
+      "id": "mate-basics",
+      "title": "一步杀与两步杀基础库",
+      "file": "mate-basics.pgn",
+      "category": "一步杀",
+      "description": "先练熟一眼看穿将杀的眼力，适合无级到 5 级热身。",
+      "count": 10
+    },
+    {
+      "id": "mate-tactics",
+      "title": "连将攻坚挑战库",
+      "file": "mate-tactics.pgn",
+      "category": "三步杀",
+      "description": "两步杀进阶与三步连将挑战，练习连续计算。",
+      "count": 4
+    }
+  ]
+}

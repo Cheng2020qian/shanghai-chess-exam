@@ -14,7 +14,7 @@ function buildPgn({ event, eco, white, black, date, result = '*', level, notes, 
 
   const headers = [
     `[Event "${event}"]`,
-    `[Site "沪上棋阶棋谱库"]`,
+    `[Site "Chase ME 棋谱库"]`,
     `[Date "${date}"]`,
     '[Round "1"]',
     `[White "${white}"]`,

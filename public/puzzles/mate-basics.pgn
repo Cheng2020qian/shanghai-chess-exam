@@ -1,0 +1,153 @@
+[Event "学者将杀 · 对准 f7 弱点"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "练习者（你）"]
+[Black "解题对手"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"]
+[Category "一步杀"]
+[Level "无级–7级"]
+[Notes "最常见的开局杀法：白后与象同时指向 f7 格。"]
+
+4. Qxf7# {观察 f7 格：哪两个白棋子正在瞄准它？} 1-0
+
+[Event "莱加尔陷阱 · 轻子连杀"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "练习者（你）"]
+[Black "解题对手"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "rn1q1bnr/ppp1kB1p/3p2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R w KQ - 1 7"]
+[Category "一步杀"]
+[Level "无级–7级"]
+[Notes "著名的弃后陷阱收尾，不看后也能将死黑王。"]
+
+7. Nd5# {白后已被吃掉，想想哪匹马能跳到 d5 形成绝杀。} 1-0
+
+[Event "愚人将杀 · 黑方速胜"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "解题对手"]
+[Black "练习者（你）"]
+[Result "0-1"]
+[SetUp "1"]
+[FEN "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2"]
+[Category "一步杀"]
+[Level "无级–7级"]
+[Notes "白方王翼兵阵过早松动，斜线直接敞开。"]
+
+2... Qh4# {白王在 e1，h4 斜线没有遮挡。} 0-1
+
+[Event "反击开局陷阱 · 黑方收官"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "解题对手"]
+[Black "练习者（你）"]
+[Result "0-1"]
+[SetUp "1"]
+[FEN "r1b1kbnr/pppp1Npp/8/8/3nq3/8/PPPPBP1P/RNBQKR2 b Qkq - 1 7"]
+[Category "一步杀"]
+[Level "无级–7级"]
+[Notes "白方贪吃 f7 兵导致底线与王翼崩溃。"]
+
+7... Nf3# {白王被自己的象堵住，观察 f3 格。} 0-1
+
+[Event "白方连将练习 · 第 5 题"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "练习者（你）"]
+[Black "解题对手"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "1nbq1k1B/rp1p3n/p2Np2p/2P5/5PQp/7N/P1PP1P1P/R3K1R1 w - - 3 19"]
+[Category "一步杀"]
+[Level "无级–7级"]
+[Notes "抓住对方王翼防线松动的机会，用最小代价完成一步将杀。"]
+
+19. Qg7# {这一步直接是将杀，观察对方王周围的封锁子力。} 1-0
+
+[Event "黑方连将练习 · 第 6 题"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "解题对手"]
+[Black "练习者（你）"]
+[Result "0-1"]
+[SetUp "1"]
+[FEN "r4b1r/pbk1pp2/5n2/6pp/P3P3/NP5N/3q1PPP/R1B2KR1 b - - 1 16"]
+[Category "一步杀"]
+[Level "无级–7级"]
+[Notes "抓住对方王翼防线松动的机会，用最小代价完成一步将杀。"]
+
+16... Qd1# {这一步直接是将杀，观察对方王周围的封锁子力。} 0-1
+
+[Event "歌剧院对局 · 莫菲收官"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "练习者（你）"]
+[Black "解题对手"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16"]
+[Category "两步杀"]
+[Level "8级–4级"]
+[Notes "弃后引离黑马，车沉底线绝杀。"]
+
+16. Qb8+ {先把后送到 b8 逼黑方唯一一手吃后。} Nxb8 {对手被迫应对：Nxb8。} 16. Rd8#
+{关键一击：Rd8# 完成将杀！弃后引离黑马，车沉底线绝杀。} 1-0
+
+[Event "黑方连将练习 · 第 2 题"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "解题对手"]
+[Black "练习者（你）"]
+[Result "0-1"]
+[SetUp "1"]
+[FEN "r2k1bnr/2pn2pp/8/6p1/1p1P4/1b2P2P/4BPP1/q1B1K2R b - - 3 18"]
+[Category "两步杀"]
+[Level "8级–4级"]
+[Notes "先将军逼迫王走到预设位置，再用第二步完成将杀。"]
+
+18... Qxc1+ {第一步是带“+”的先手将军，把黑/白王赶到预定位置。} Bd1 {对手被迫应对：Bd1。} 18... Qxd1#
+{关键一击：Qxd1# 完成将杀！先将军逼迫王走到预设位置，再用第二步完成将杀。} 0-1
+
+[Event "白方连将练习 · 第 3 题"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "练习者（你）"]
+[Black "解题对手"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "1rbqk1nr/ppp1p3/n4p1Q/4N1p1/P1p2P2/N7/1P1PP1PP/R1B1KB1R w KQ - 3 10"]
+[Category "两步杀"]
+[Level "8级–4级"]
+[Notes "先将军逼迫王走到预设位置，再用第二步完成将杀。"]
+
+10. Qg6+ {第一步是带“+”的先手将军，把黑/白王赶到预定位置。} Kf8 {对手被迫应对：Kf8。} 10. Qf7#
+{关键一击：Qf7# 完成将杀！先将军逼迫王走到预设位置，再用第二步完成将杀。} 1-0
+
+[Event "白方连将练习 · 第 4 题"]
+[Site "Chase ME 解题库"]
+[Date "2026.12.29"]
+[Round "1"]
+[White "练习者（你）"]
+[Black "解题对手"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "r1b4N/p1pkpR2/7B/1p1pnp2/P7/1PP5/4N1P1/R2QKB2 w Q - 2 18"]
+[Category "两步杀"]
+[Level "8级–4级"]
+[Notes "先将军逼迫王走到预设位置，再用第二步完成将杀。"]
+
+18. Qxd5+ {第一步是带“+”的先手将军，把黑/白王赶到预定位置。} Ke8 {对手被迫应对：Ke8。} 18. Rf8#
+{关键一击：Rf8# 完成将杀！先将军逼迫王走到预设位置，再用第二步完成将杀。} 1-0
