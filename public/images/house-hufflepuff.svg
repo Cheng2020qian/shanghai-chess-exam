@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" width="1600" height="520" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#221507"/>
+      <stop offset="52%" stop-color="#5c370c"/>
+      <stop offset="100%" stop-color="#a36412"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fff3c4" stop-opacity="0.42"/>
+      <stop offset="45%" stop-color="#facc15" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="towerWall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#524b7d"/>
+      <stop offset="50%" stop-color="#38325e"/>
+      <stop offset="100%" stop-color="#1e1a3b"/>
+    </linearGradient>
+    <linearGradient id="roofGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a2452"/>
+      <stop offset="100%" stop-color="#13102b"/>
+    </linearGradient>
+    <linearGradient id="bannerG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <filter id="winGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1600" height="520" fill="url(#sky)"/>
+
+  <g fill="#fff3c4" opacity="0.85">
+    <circle cx="140" cy="50" r="1.6"/><circle cx="280" cy="95" r="1.3"/><circle cx="420" cy="38" r="2"/>
+    <circle cx="580" cy="78" r="1.5"/><circle cx="740" cy="32" r="1.8"/><circle cx="920" cy="64" r="1.4"/>
+    <circle cx="1090" cy="34" r="1.8"/><circle cx="1340" cy="60" r="1.5"/><circle cx="1490" cy="96" r="1.8"/>
+  </g>
+
+  <circle cx="1240" cy="118" r="140" fill="url(#moonGlow)"/>
+  <circle cx="1240" cy="118" r="52" fill="#fff3c4"/>
+
+  <!-- Large house emblem watermark on right -->
+  <g transform="translate(1300,170) scale(1.8)" opacity="0.24"><g>
+      <ellipse cx="50" cy="60" rx="32" ry="38" fill="#fde047"/>
+      <path d="M32 24 L38 92 L28 94 L22 28 Z" fill="#1f1b18"/>
+      <path d="M62 24 L56 92 L66 94 L72 28 Z" fill="#1f1b18"/>
+      <ellipse cx="50" cy="88" rx="14" ry="12" fill="#1f1b18"/>
+      <ellipse cx="50" cy="82" rx="6" ry="4" fill="#fde047"/>
+      <circle cx="33" cy="52" r="4" fill="#1f1b18"/><circle cx="61" cy="52" r="4" fill="#1f1b18"/>
+    </g></g>
+
+  <path d="M0 380 L140 260 L250 330 L390 225 L530 335 L680 245 L820 340 L980 240 L1120 320 L1310 235 L1470 325 L1600 265 L1600 520 L0 520 Z" fill="#221944" opacity="0.7"/>
+  <path d="M0 420 L180 330 L330 395 L520 310 L710 405 L900 315 L1090 400 L1290 320 L1480 395 L1600 345 L1600 520 L0 520 Z" fill="#16122e" opacity="0.88"/>
+  <ellipse cx="1080" cy="352" rx="520" ry="40" fill="#facc15" opacity="0.14"/>
+
+  <g>
+    <rect x="650" y="210" width="58" height="175" fill="url(#towerWall)"/>
+    <polygon points="642,210 679,118 716,210" fill="url(#roofGrad)"/>
+    <line x1="679" y1="118" x2="679" y2="96" stroke="#27272a" stroke-width="2"/>
+    <path d="M679 98 L702 105 L679 112 Z" fill="#eab308"/>
+
+    <rect x="718" y="255" width="90" height="135" fill="url(#towerWall)"/>
+    <path d="M718 255 L728 255 L728 245 L740 245 L740 255 L754 255 L754 245 L766 245 L766 255 L780 255 L780 245 L792 245 L792 255 L808 255 L808 262 L718 262 Z" fill="#484271"/>
+
+    <polygon points="760,280 865,205 970,280" fill="url(#roofGrad)"/>
+    <rect x="768" y="278" width="194" height="115" fill="url(#towerWall)"/>
+    <g fill="#fde047" filter="url(#winGlow)">
+      <path d="M785 330 L785 306 A7 7 0 0 1 799 306 L799 330 Z"/>
+      <path d="M812 330 L812 306 A7 7 0 0 1 826 306 L826 330 Z"/>
+      <path d="M839 330 L839 306 A7 7 0 0 1 853 306 L853 330 Z"/>
+      <path d="M866 330 L866 306 A7 7 0 0 1 880 306 L880 330 Z"/>
+      <path d="M893 330 L893 306 A7 7 0 0 1 907 306 L907 330 Z"/>
+      <path d="M920 330 L920 306 A7 7 0 0 1 934 306 L934 330 Z"/>
+    </g>
+
+    <rect x="945" y="155" width="74" height="240" fill="url(#towerWall)"/>
+    <polygon points="935,155 982,32 1029,155" fill="url(#roofGrad)"/>
+    <line x1="982" y1="32" x2="982" y2="12" stroke="#fde047" stroke-width="2.2"/>
+    <g fill="#fde047" filter="url(#winGlow)">
+      <path d="M972 215 L972 196 A10 10 0 0 1 992 196 L992 215 Z"/>
+      <path d="M974 265 L974 250 A8 8 0 0 1 990 250 L990 265 Z"/>
+    </g>
+
+    <rect x="1032" y="225" width="54" height="170" fill="url(#towerWall)"/>
+    <polygon points="1025,225 1059,138 1093,225" fill="url(#roofGrad)"/>
+    <path d="M1059 138 L1078 145 L1059 151 Z" fill="#eab308"/>
+
+    <rect x="1095" y="185" width="62" height="210" fill="url(#towerWall)"/>
+    <polygon points="1087,185 1126,88 1165,185" fill="url(#roofGrad)"/>
+    <path d="M1126 89 L1148 96 L1126 103 Z" fill="#eab308"/>
+
+    <rect x="1185" y="250" width="50" height="145" fill="url(#towerWall)"/>
+    <polygon points="1178,250 1210,176 1242,250" fill="url(#roofGrad)"/>
+    <rect x="600" y="352" width="690" height="65" fill="#1b1634"/>
+  </g>
+
+  <!-- House banners on castle -->
+  <g>
+    <line x1="632" y1="190" x2="632" y2="356" stroke="#27272a" stroke-width="3"/>
+    <path d="M610 206 L654 206 L654 296 L632 316 L610 296 Z" fill="url(#bannerG)" stroke="#27272a" stroke-width="2.5"/>
+    <g transform="translate(617,222) scale(0.3)"><g>
+      <ellipse cx="50" cy="60" rx="32" ry="38" fill="#27272a"/>
+      <path d="M32 24 L38 92 L28 94 L22 28 Z" fill="#1f1b18"/>
+      <path d="M62 24 L56 92 L66 94 L72 28 Z" fill="#1f1b18"/>
+      <ellipse cx="50" cy="88" rx="14" ry="12" fill="#1f1b18"/>
+      <ellipse cx="50" cy="82" rx="6" ry="4" fill="#27272a"/>
+      <circle cx="33" cy="52" r="4" fill="#1f1b18"/><circle cx="61" cy="52" r="4" fill="#1f1b18"/>
+    </g></g>
+
+    <line x1="1336" y1="210" x2="1336" y2="380" stroke="#27272a" stroke-width="3"/>
+    <path d="M1314 226 L1358 226 L1358 318 L1336 338 L1314 318 Z" fill="url(#bannerG)" stroke="#27272a" stroke-width="2.5"/>
+    <g transform="translate(1321,242) scale(0.3)"><g>
+      <ellipse cx="50" cy="60" rx="32" ry="38" fill="#27272a"/>
+      <path d="M32 24 L38 92 L28 94 L22 28 Z" fill="#1f1b18"/>
+      <path d="M62 24 L56 92 L66 94 L72 28 Z" fill="#1f1b18"/>
+      <ellipse cx="50" cy="88" rx="14" ry="12" fill="#1f1b18"/>
+      <ellipse cx="50" cy="82" rx="6" ry="4" fill="#27272a"/>
+      <circle cx="33" cy="52" r="4" fill="#1f1b18"/><circle cx="61" cy="52" r="4" fill="#1f1b18"/>
+    </g></g>
+  </g>
+
+  <rect x="0" y="412" width="1600" height="108" fill="#5c370c"/>
+  <path d="M520 520 L585 402 L660 372 L770 358 L930 362 L1110 356 L1250 382 L1360 445 L1430 520 Z" fill="#120e26"/>
+
+  <!-- Foreground monumental house banner on left-mid -->
+  <g>
+    <line x1="905" y1="250" x2="905" y2="420" stroke="#27272a" stroke-width="4"/>
+    <path d="M880 262 L930 262 L930 368 L905 390 L880 368 Z" fill="url(#bannerG)" stroke="#27272a" stroke-width="3"/>
+    <g transform="translate(887,276) scale(0.36)"><g>
+      <ellipse cx="50" cy="60" rx="32" ry="38" fill="#27272a"/>
+      <path d="M32 24 L38 92 L28 94 L22 28 Z" fill="#1f1b18"/>
+      <path d="M62 24 L56 92 L66 94 L72 28 Z" fill="#1f1b18"/>
+      <ellipse cx="50" cy="88" rx="14" ry="12" fill="#1f1b18"/>
+      <ellipse cx="50" cy="82" rx="6" ry="4" fill="#27272a"/>
+      <circle cx="33" cy="52" r="4" fill="#1f1b18"/><circle cx="61" cy="52" r="4" fill="#1f1b18"/>
+    </g></g>
+  </g>
+
+  <defs>
+    <linearGradient id="leftScrim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#09081a" stop-opacity="0.82"/>
+      <stop offset="46%" stop-color="#09081a" stop-opacity="0.5"/>
+      <stop offset="78%" stop-color="#09081a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="520" fill="url(#leftScrim)"/>
+</svg>

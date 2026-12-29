@@ -17,7 +17,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { BOARD_THEMES, getLevel, LEVELS, SOURCE_META } from '../domain/levels.js';
+import { BOARD_THEMES, getLevel, HOUSE_META, LEVELS, SOURCE_META } from '../domain/levels.js';
 import { buildPgnFromGame, formatClock, replayGame } from '../domain/game.js';
 import { canConfirmPromotion, getExamScore } from '../domain/exam.js';
 import { getPlayerMap, getStandings, getStudentPairing, STUDENT_ID } from '../domain/tournament.js';
@@ -413,20 +413,34 @@ export function ExamView({
   const topColor = orientation === 'w' ? 'b' : 'w';
   const bottomColor = orientation === 'w' ? 'w' : 'b';
   const clockActive = matchingSession?.status === 'playing' && Boolean(game && !game.result);
+  const houseInfo = HOUSE_META[profile.boardTheme] || HOUSE_META.gryffindor;
 
   return (
     <div className="exam-page">
       <section className="exam-hero hero-banner">
         <img
-          src={`${import.meta.env.BASE_URL || './'}images/hogwarts-banner.svg`}
-          alt="魔法学院古堡夜色与四大学院旗帜"
+          key={houseInfo.id}
+          src={`${import.meta.env.BASE_URL || './'}${houseInfo.image}`}
+          alt={`${houseInfo.enName} castle banner`}
           className="hero-banner-img"
         />
         <div className="hero-banner-scrim" aria-hidden="true" />
         <div className="hero-slogan">
-          <span className="slogan-crest">四大学院 · 荣誉落子</span>
-          <h1>落子如施咒，<br />胜负源于选择</h1>
-          <p>真正的棋手，从不畏惧下一步棋。</p>
+          <span className="slogan-crest">{houseInfo.crest}</span>
+          <h1 className="house-motto">{houseInfo.motto}</h1>
+          <p className="house-subline">{houseInfo.subline}</p>
+        </div>
+        <div className="house-switch-row" role="group" aria-label="切换学院横幅">
+          {Object.values(HOUSE_META).map((h) => (
+            <button
+              type="button"
+              key={h.id}
+              className={`house-switch-btn${h.id === houseInfo.id ? ' active' : ''}`}
+              onClick={() => onBoardThemeChange(h.id)}
+            >
+              {h.enName}
+            </button>
+          ))}
         </div>
       </section>
 

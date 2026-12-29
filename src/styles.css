@@ -63,14 +63,19 @@ p { line-height: 1.65; }
 .brand { display: flex; align-items: center; gap: 11px; border: 0; background: transparent; padding: 0; text-align: left; }
 .brand-mark { width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fcd34d; display: grid; place-items: center; box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28); }
 .brand-text { display: flex; flex-direction: column; }
-.brand-text strong { font-family: var(--serif); font-size: 20px; letter-spacing: 1.5px; color: var(--pine); }
+.brand-text strong { font-family: var(--serif); font-size: 20px; letter-spacing: 1px; color: var(--pine); white-space: nowrap; }
 .brand-text small { font-size: 11px; color: var(--ink-muted); }
 .main-nav { display: flex; gap: 4px; background: #e8e8fb; border-radius: 14px; padding: 4px; }
-.nav-tab { border: 0; background: transparent; padding: 8px 20px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--ink-soft); transition: all 0.18s; }
+.nav-tab { border: 0; background: transparent; padding: 8px 20px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--ink-soft); transition: all 0.18s; white-space: nowrap; }
 .nav-tab.active { background: var(--surface); color: var(--pine); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
 .topbar-actions { display: flex; align-items: center; gap: 10px; }
-.grade-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--pine-soft); color: var(--pine); font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 999px; }
-.top-icon-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 7px 11px; font-size: 13px; }
+.grade-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--pine-soft); color: var(--pine); font-weight: 700; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid #d8d7fb; }
+.top-select-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--pine-soft); color: var(--pine); padding: 5px 10px; border-radius: 999px; border: 1px solid #d8d7fb; }
+.house-select-chip { background: #fbe8e8; color: #9b2d30; border-color: #f3c4c4; }
+.top-select-chip select { border: 0; background: transparent; color: inherit; font-family: "Noto Sans SC", sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; outline: none; max-width: 165px; }
+.top-select-chip select option { color: #1e1b4b; background: #fff; }
+.top-select-chip:focus-within { outline: 2px solid var(--copper); outline-offset: 2px; }
+.top-icon-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 7px 11px; font-size: 13px; white-space: nowrap; }
 .top-icon-btn:hover { border-color: var(--pine); color: var(--pine); }
 .top-icon-btn.icon-only { padding: 7px; }
 
@@ -345,6 +350,12 @@ p { line-height: 1.65; }
 .slogan-crest { display: inline-flex; align-self: flex-start; align-items: center; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(252, 211, 77, 0.55); background: rgba(252, 211, 77, 0.12); color: #fcd34d; font-size: 12px; font-weight: 700; letter-spacing: 2px; margin-bottom: 18px; }
 .hero-slogan h1 { color: #fff !important; font-size: clamp(28px, 4.2vw, 50px) !important; font-weight: 800; letter-spacing: 2px; line-height: 1.25; text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45); margin-bottom: 14px; }
 .hero-slogan p { color: #fde68a; font-size: clamp(14px, 1.5vw, 18px); font-weight: 700; margin: 0; letter-spacing: 1px; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+.hero-slogan h1.house-motto { font-size: clamp(21px, 2.8vw, 34px); line-height: 1.32; max-width: 590px; letter-spacing: 0.3px; }
+.house-subline { letter-spacing: 3px !important; font-size: 12px !important; opacity: 0.85; margin-top: 14px !important; }
+.house-switch-row { position: absolute; right: 22px; bottom: 20px; z-index: 3; display: flex; gap: 6px; flex-wrap: wrap; }
+.house-switch-btn { border: 1px solid rgba(255,255,255,0.32); background: rgba(15, 12, 38, 0.55); color: rgba(255,255,255,0.88); border-radius: 999px; padding: 6px 12px; font-family: "Noto Sans SC", sans-serif; font-size: 12px; font-weight: 700; backdrop-filter: blur(6px); }
+.house-switch-btn:hover { background: rgba(255,255,255,0.2); }
+.house-switch-btn.active { background: #f2c14e; border-color: #f2c14e; color: #23102b; }
 
 /* 棋谱解题模块 */
 .puzzle-hero p { color: var(--ink-soft); }
@@ -515,6 +526,13 @@ code { background: #e9e8ff; color: #4338ca; padding: 1px 5px; border-radius: 4px
 .toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--pine); color: #fff; padding: 11px 22px; border-radius: 999px; font-size: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); max-width: 90vw; text-align: center; }
 .site-footer { margin-top: auto; padding: 22px clamp(16px, 4vw, 44px); border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink-muted); }
 
+@media (max-width: 1240px) {
+  .topbar { flex-wrap: wrap; row-gap: 10px; }
+  .topbar .main-nav { order: 3; width: 100%; }
+  .topbar .main-nav .nav-tab { flex: 1; padding: 8px 10px; }
+  .topbar .topbar-actions { margin-left: auto; }
+}
+
 @media (max-width: 1120px) {
   .puzzle-player-layout { grid-template-columns: 1fr; }
   .puzzle-player-layout > .board-column { max-width: 600px; }
@@ -537,6 +555,9 @@ code { background: #e9e8ff; color: #4338ca; padding: 1px 5px; border-radius: 4px
   .puzzle-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
   .hero-slogan { max-width: 100%; background: linear-gradient(90deg, rgba(11,9,34,0.6), rgba(11,9,34,0.2)); }
   .main-nav { flex-wrap: wrap; }
+  .house-switch-row { right: 12px; bottom: 12px; gap: 4px; }
+  .house-switch-btn { padding: 4px 8px; font-size: 11px; }
+  .top-select-chip select { max-width: 128px; font-size: 12px; }
   .level-rail { position: static; padding: 12px; }
   .level-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
   .rail-tip { display: none; }

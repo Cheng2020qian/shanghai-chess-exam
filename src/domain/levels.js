@@ -236,6 +236,37 @@ export const BOARD_THEMES = [
   { id: 'hufflepuff', name: '獾院暖金', light: '#f7eecd', dark: '#b88724', frame: '#2e2818', accent: '#f5d76e', note: '赫奇帕奇坚定 · 古堡石砖' },
 ];
 
+export const HOUSE_META = {
+  gryffindor: {
+    id: 'gryffindor', shortName: '狮院', name: '格兰芬多', enName: 'Gryffindor',
+    crest: 'HOUSE GRYFFINDOR',
+    motto: 'Their daring, nerve and chivalry set Gryffindors apart.',
+    subline: 'CHASE ME · WIZARD CHESS',
+    image: 'images/house-gryffindor.svg',
+  },
+  slytherin: {
+    id: 'slytherin', shortName: '蛇院', name: '斯莱特林', enName: 'Slytherin',
+    crest: 'HOUSE SLYTHERIN',
+    motto: 'Slytherin will help you on your way to greatness.',
+    subline: 'CHASE ME · WIZARD CHESS',
+    image: 'images/house-slytherin.svg',
+  },
+  ravenclaw: {
+    id: 'ravenclaw', shortName: '鹰院', name: '拉文克劳', enName: 'Ravenclaw',
+    crest: 'HOUSE RAVENCLAW',
+    motto: "Wit beyond measure is man's greatest treasure.",
+    subline: 'CHASE ME · WIZARD CHESS',
+    image: 'images/house-ravenclaw.svg',
+  },
+  hufflepuff: {
+    id: 'hufflepuff', shortName: '獾院', name: '赫奇帕奇', enName: 'Hufflepuff',
+    crest: 'HOUSE HUFFLEPUFF',
+    motto: 'Those patient Hufflepuffs are true and unafraid of toil.',
+    subline: 'CHASE ME · WIZARD CHESS',
+    image: 'images/house-hufflepuff.svg',
+  },
+};
+
 export const PIECE_SETS = [
   { id: 'wizard', name: '魔法石像棋', note: '巫师棋 · 城堡石雕风' },
   { id: 'cburnett', name: '经典标准', note: '考级实战通用轮廓' },

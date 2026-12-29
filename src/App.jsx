@@ -7,7 +7,7 @@ import { PuzzleView } from './components/PuzzleView.jsx';
 import { gamesToPuzzles } from './domain/puzzle.js';
 import { ThemeModal } from './components/ThemeModal.jsx';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
-import { BOARD_THEMES, GRADE_LABELS, PIECE_SETS, getLevel } from './domain/levels.js';
+import { BOARD_THEMES, GRADE_LABELS, HOUSE_META, LEVELS, PIECE_SETS, getLevel } from './domain/levels.js';
 import {
   confirmPromotion,
   createExamSession,
@@ -22,7 +22,7 @@ import { getOpeningBookMoves, parsePgnCollection, splitPgnGames } from './domain
 import { chooseEngineMove, getProfileForOpponent } from './engine/stockfishClient.js';
 import { playMoveSound } from './utils/sound.js';
 
-const STORAGE_KEY = 'sh-chess-exam:v2';
+const STORAGE_KEY = 'sh-chess-exam:v3';
 const BASE = import.meta.env.BASE_URL || './';
 
 function loadSaved() {
@@ -351,9 +351,40 @@ export default function App() {
         </nav>
 
         <div className="topbar-actions">
-          <span className="grade-chip" title="本机练习档案当前级位">
-            <ShieldCheck size={15} /> {examProfile.currentGradeLabel}
-          </span>
+          <label className="top-select-chip house-select-chip" title="选择学院，联动切换横幅与棋盘配色">
+            <Crown size={14} />
+            <select
+              aria-label="选择学院"
+              value={HOUSE_META[boardTheme] ? boardTheme : 'gryffindor'}
+              onChange={(e) => {
+                setBoardTheme(e.target.value);
+                setPieceSet('wizard');
+                notify(`已切换至${HOUSE_META[e.target.value].shortName}，棋子同步为魔法石像棋`);
+              }}
+            >
+              {Object.values(HOUSE_META).map((h) => (
+                <option key={h.id} value={h.id}>{h.shortName} {h.enName}</option>
+              ))}
+            </select>
+          </label>
+          <label className="top-select-chip grade-chip" title="选择当前级位，显示对应应升级的级别">
+            <ShieldCheck size={15} />
+            <select
+              aria-label="选择当前级位"
+              value={currentGradeId}
+              onChange={(e) => {
+                const id = e.target.value;
+                const lv = getLevel(id);
+                setCurrentGradeId(id);
+                setSelectedLevelId(id);
+                notify(`当前级位设为${lv.grade}，对应应升级为：${lv.nextGrade}`);
+              }}
+            >
+              {LEVELS.map((l) => (
+                <option key={l.id} value={l.id}>{l.grade} → 升{l.nextGrade}</option>
+              ))}
+            </select>
+          </label>
           <button type="button" className="top-icon-btn" onClick={() => setThemeOpen(true)} title="棋盘与棋子风格">
             <Palette size={18} /><span>外观</span>
           </button>
