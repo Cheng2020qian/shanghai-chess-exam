@@ -18,33 +18,55 @@ describe('棋谱解题模块', () => {
     if (!col.id.startsWith('bank-')) matePuzzles.push(...list);
   }
 
-  it('内置题库与两册 Lichess 题全部解析成功，数量准确且主线可走完', () => {
+  it('内置热身题与十册 6000 题 Lichess 题库全部解析成功，数量准确且主线可走完', () => {
     expect(matePuzzles.length).toBe(14);
-    const vol04 = repoPuzzles.filter((p) => p.category === '第04册 · 晋升4级');
-    const vol03 = repoPuzzles.filter((p) => p.category === '第03册 · 晋升3级');
-    expect(vol04.length).toBe(600);
-    expect(vol03.length).toBe(406); // 已去掉与第04册重复的 194 个解题局面
-    expect(repoPuzzles.length).toBe(1020);
+    const ladderRanges = {
+      '第10册 · 晋升10级': [400, 600],
+      '第09册 · 晋升9级': [600, 800],
+      '第08册 · 晋升8级': [750, 900],
+      '第07册 · 晋升7级': [850, 1000],
+      '第06册 · 晋升6级': [1000, 1150],
+      '第05册 · 晋升5级': [1100, 1250],
+      '第04册 · 晋升4级': [1200, 1350],
+      '第03册 · 晋升3级': [1300, 1450],
+      '第02册 · 晋升2级': [1400, 1550],
+      '第01册 · 晋升1级': [1500, 1650],
+    };
+    expect(repoPuzzles.length).toBe(6014);
 
+    const fenKeys = new Set();
     for (const p of repoPuzzles) {
       expect(p.uciMoves.length % 2).toBe(1);
       expect(new Chess(p.initialFen).turn()).toBe(p.solverColor);
       const end = getPuzzlePosition(p, p.uciMoves.length);
       expect(end.playedSans.length).toBe(p.uciMoves.length);
+      if (p.category in ladderRanges) {
+        const [lo, hi] = ladderRanges[p.category];
+        expect(p.rating).toBeGreaterThanOrEqual(lo);
+        expect(p.rating).toBeLessThanOrEqual(hi);
+        fenKeys.add(p.initialFen.split(' ').slice(0, 4).join(' '));
+      }
     }
+    // 十册各 600 题、跨册 6000 个局面完全去重
+    for (const cat of Object.keys(ladderRanges)) {
+      expect(repoPuzzles.filter((p) => p.category === cat)).toHaveLength(600);
+    }
+    expect(fenKeys.size).toBe(6000);
+
     for (const p of matePuzzles) {
       expect(getPuzzlePosition(p, p.uciMoves.length).isMate).toBe(true);
     }
   });
 
-  it('Lichess 蓝宝书式题库不泄露题型标签（Themes/PuzzleType 不上题面）且携带难度评分', () => {
+  it('Lichess 蓝宝书式题库彻底剥离泄露题型的 PGN 头（Themes/PuzzleType/SourceFEN）且携带难度评分', () => {
     const bank = repoPuzzles.filter((p) => p.rating);
-    expect(bank.length).toBe(1006);
+    expect(bank.length).toBe(6000);
     for (const p of bank) {
-      expect(p.rating).toBeGreaterThanOrEqual(1200);
-      expect(p.rating).toBeLessThanOrEqual(1450);
       expect(p.category).not.toMatch(/mate|win|得子|优势/i);
       expect(p.title).not.toMatch(/mate|得子|优势/i);
+      expect(p.pgn).not.toContain('[Themes');
+      expect(p.pgn).not.toContain('[PuzzleType');
+      expect(p.pgn).not.toContain('[SourceFEN');
       expect(p).not.toHaveProperty('themes');
       expect(p).not.toHaveProperty('puzzleType');
     }

@@ -242,7 +242,14 @@ export function AdminView({ onClose, onDataChanged }) {
             <strong>解题题库 · public/puzzles/（替换 .pgn 文件并核对 manifest.json）</strong>
             <ul>
               {manifests.puzzles.map((c) => (
-                <li key={c.id}>{c.title} · 文件 <code>{c.file}</code> · {c.count ?? '—'} 题</li>
+                <li key={c.id}>
+                  {c.title} · 文件 <code>{c.file}</code> · {c.count ?? '—'} 题
+                  {Array.isArray(c.subVolumes) && (
+                    <div className="muted-text" style={{ fontSize: 12, marginTop: 3 }}>
+                      {c.subVolumes.map((s) => `${s.category}（${s.ratingRange}，${s.count} 题）`).join('；')}
+                    </div>
+                  )}
+                </li>
               ))}
             </ul>
           </div>

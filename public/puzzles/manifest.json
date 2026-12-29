@@ -18,23 +18,36 @@
       "count": 4
     },
     {
-      "id": "bank-vol04",
-      "title": "第04册 · 晋升4级（5级升4级）",
-      "file": "bank-vol04-promote-4.pgn",
-      "category": "第04册 · 晋升4级",
-      "description": "Lichess 谜题评分 1200–1350，得子与将杀混编、不提示题型，共 600 题（保留该册全部不重复题）。",
-      "count": 600,
-      "ratingRange": "1200–1350"
+      "id": "bank-ladder-10-06",
+      "title": "分级梯度第10–6册（入门升10级至7级升6级）",
+      "file": "bank-ladder-10-06.pgn",
+      "category": "分级梯度题库",
+      "description": "蓝宝书式十级梯度第10至第6册，每册600题共3000题；各题自带分册分类，不提示题型。",
+      "count": 3000,
+      "subVolumes": [
+        { "category": "第10册 · 晋升10级", "label": "晋升10级（入门升10级）", "count": 600, "ratingRange": "400–600" },
+        { "category": "第09册 · 晋升9级", "label": "晋升9级（10级升9级）", "count": 600, "ratingRange": "600–800" },
+        { "category": "第08册 · 晋升8级", "label": "晋升8级（9级升8级）", "count": 600, "ratingRange": "750–900" },
+        { "category": "第07册 · 晋升7级", "label": "晋升7级（8级升7级）", "count": 600, "ratingRange": "850–1000" },
+        { "category": "第06册 · 晋升6级", "label": "晋升6级（7级升6级）", "count": 600, "ratingRange": "1000–1150" }
+      ]
     },
     {
-      "id": "bank-vol03",
-      "title": "第03册 · 晋升3级（4级升3级）",
-      "file": "bank-vol03-promote-3.pgn",
-      "category": "第03册 · 晋升3级",
-      "description": "Lichess 谜题评分 1300–1450，已去除与第04册重复的解题局面，保留独有题。",
-      "count": 406,
-      "ratingRange": "1300–1450"
+      "id": "bank-ladder-05-01",
+      "title": "分级梯度第5–1册（6级升5级至2级升1级）",
+      "file": "bank-ladder-05-01.pgn",
+      "category": "分级梯度题库",
+      "description": "蓝宝书式十级梯度第5至第1册，每册600题共3000题；跨册局面零重复，得子与将杀混编。",
+      "count": 3000,
+      "subVolumes": [
+        { "category": "第05册 · 晋升5级", "label": "晋升5级（6级升5级）", "count": 600, "ratingRange": "1100–1250" },
+        { "category": "第04册 · 晋升4级", "label": "晋升4级（5级升4级）", "count": 600, "ratingRange": "1200–1350" },
+        { "category": "第03册 · 晋升3级", "label": "晋升3级（4级升3级）", "count": 600, "ratingRange": "1300–1450" },
+        { "category": "第02册 · 晋升2级", "label": "晋升2级（3级升2级）", "count": 600, "ratingRange": "1400–1550" },
+        { "category": "第01册 · 晋升1级", "label": "晋升1级（2级升1级）", "count": 600, "ratingRange": "1500–1650" }
+      ]
     }
   ],
-  "source": "内置将杀题 + Lichess puzzle database (CC0 1.0)"
+  "source": "内置将杀题 + Lichess puzzle database (CC0 1.0)，十册 6000 题已做跨册局面去重",
+  "notes": "十册按由易到难（第10册→第01册）排列，合并为2个PGN文件以控制静态站文件数；更新单册时可编辑对应PGN中该[Category]题段，同步修改manifest.json后重新部署。"
 }
