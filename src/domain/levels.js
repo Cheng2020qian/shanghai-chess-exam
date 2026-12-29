@@ -230,14 +230,15 @@ export function getLevel(levelId) {
 }
 
 export const BOARD_THEMES = [
-  { id: 'walnut', name: '胡桃木', light: '#f0d9b5', dark: '#b58863', note: '传统木质赛场感' },
-  { id: 'jade', name: '翡翠绿', light: '#ebecd0', dark: '#739552', note: '长时间练习护眼' },
-  { id: 'marine', name: '海盐蓝', light: '#ddebf0', dark: '#6f9fb8', note: '清爽冷色调' },
-  { id: 'slate', name: '墨石灰', light: '#d3d7de', dark: '#5c6573', note: '沉稳低对比' },
+  { id: 'gryffindor', name: '狮院红金', light: '#efe3c8', dark: '#9b2d30', frame: '#3a1c1e', accent: '#f2c14e', note: '格兰芬多勇气 · 古堡石砖' },
+  { id: 'slytherin', name: '蛇院绿银', light: '#e4ede8', dark: '#1e5c4c', frame: '#162c28', accent: '#c9d6d2', note: '斯莱特林谋略 · 古堡石砖' },
+  { id: 'ravenclaw', name: '鹰院蓝铜', light: '#e6edf8', dark: '#2f5389', frame: '#1b253b', accent: '#d69a52', note: '拉文克劳智慧 · 古堡石砖' },
+  { id: 'hufflepuff', name: '獾院暖金', light: '#f7eecd', dark: '#b88724', frame: '#2e2818', accent: '#f5d76e', note: '赫奇帕奇坚定 · 古堡石砖' },
 ];
 
 export const PIECE_SETS = [
-  { id: 'cburnett', name: '经典标准', note: '国际通用轮廓' },
+  { id: 'wizard', name: '魔法石像棋', note: '巫师棋 · 城堡石雕风' },
+  { id: 'cburnett', name: '经典标准', note: '考级实战通用轮廓' },
   { id: 'staunty', name: '比赛立体', note: '斯汤顿立体风格' },
   { id: 'merida', name: '典雅线描', note: '轻盈利落的线条' },
   { id: 'leipzig', name: '学院派', note: '复古教学棋具风' },

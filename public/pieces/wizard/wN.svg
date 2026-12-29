@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" width="45" height="45">
+  <defs>
+      <linearGradient id="body" x1="0.15" y1="0" x2="0.85" y2="1">
+        <stop offset="0%" stop-color="#fbf6ec"/>
+        <stop offset="48%" stop-color="#e8dcc4"/>
+        <stop offset="100%" stop-color="#cbb994"/>
+      </linearGradient>
+      <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fbe39a"/>
+        <stop offset="100%" stop-color="#b8862e"/>
+      </linearGradient>
+      <radialGradient id="gem" cx="0.35" cy="0.3" r="0.8">
+        <stop offset="0%" stop-color="#ff9d9d"/>
+        <stop offset="45%" stop-color="#dc2626"/>
+        <stop offset="100%" stop-color="#7f1d1d"/>
+      </radialGradient>
+      
+    </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <path d="M8.5 40.8 L36.5 40.8 L34.2 36.2 L10.8 36.2 Z" fill="url(#body)" stroke="#5b4932" stroke-width="1.35" stroke-linejoin="round"/>
+      <path d="M9.2 40.1 L35.8 40.1" stroke="#ffffff" stroke-width="0.9" opacity="0.55" stroke-linecap="round"/>
+      <path d="M10.8 36.2 L34.2 36.2 L32.6 33.6 L12.4 33.6 Z" fill="url(#metal)" stroke="#5b4932" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="11.6" y="32.2" width="21.8" height="2.2" rx="1.1" fill="url(#body)" stroke="#5b4932" stroke-width="1.1"/>
+    
+    
+      <path d="M14 32.2 C14.2 27.5 17.5 24.8 21 22.2 C18.5 22.6 16 23.6 13.8 22.8 C11.8 22.1 10.8 20.6 11.6 18.8 L14.2 15.6 C16 12.8 18.8 10.4 21.8 9.2 L23.4 5.4 L26.2 8.6 C30.6 9.4 33.2 13.2 33 19 C32.8 24 31.6 28.6 31.4 32.2 Z" fill="url(#body)" stroke="#5b4932" stroke-width="1.35"/>
+      <path d="M26.2 8.6 C30.6 9.4 33.2 13.2 33 19 C32.8 24 31.6 28.6 31.4 32.2 L27.8 32.2 C28.4 26.5 29.4 20 27.4 14.6 C26.2 11.6 25 10 23.4 9.2 Z" fill="url(#metal)" opacity="0.75" stroke="#5b4932" stroke-width="0.8"/>
+      <path d="M17.2 14.6 C15 16.8 13.6 18.8 12.6 20.4" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.6"/>
+      <circle cx="20.6" cy="14.6" r="1.15" fill="#3b2f22"/>
+      <circle cx="13.4" cy="19.8" r="0.75" fill="#3b2f22"/>
+      <path d="M14.2 20.9 C16 21.4 17.6 21.2 18.8 20.6" stroke="#5b4932" stroke-width="0.95" fill="none"/>
+      <path d="M15.6 32.2 C16.4 28.8 19.4 26.2 22.6 24.4" stroke="#5b4932" stroke-width="1" fill="none" opacity="0.45"/>
+    
+  </g>
+</svg>

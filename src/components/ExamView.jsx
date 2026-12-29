@@ -470,7 +470,7 @@ export function ExamView({
                     : `虚拟对手 · 参考棋力 ${game.opponentRating}`}
                   timeMs={topColor === 'w' ? game.whiteTimeMs : game.blackTimeMs}
                   isTurn={clockActive && game.turn === topColor}
-                  avatarColor={topColor === game.playerColor ? '#1e4d41' : '#d8cbb5'}
+                  avatarColor={topColor === game.playerColor ? '#4f46e5' : '#8b5cf6'}
                   avatarText={topColor === game.playerColor ? '我' : game.opponentName.slice(0, 1)}
                   isThinking={clockActive && game.turn !== game.playerColor && topColor === game.turn}
                 />
@@ -493,7 +493,7 @@ export function ExamView({
                     : `虚拟对手 · 参考棋力 ${game.opponentRating}`}
                   timeMs={bottomColor === 'w' ? game.whiteTimeMs : game.blackTimeMs}
                   isTurn={clockActive && game.turn === bottomColor}
-                  avatarColor={bottomColor === game.playerColor ? '#1e4d41' : '#d8cbb5'}
+                  avatarColor={bottomColor === game.playerColor ? '#4f46e5' : '#8b5cf6'}
                   avatarText={bottomColor === game.playerColor ? '我' : game.opponentName.slice(0, 1)}
                   isThinking={clockActive && game.turn !== game.playerColor && bottomColor === game.turn}
                 />

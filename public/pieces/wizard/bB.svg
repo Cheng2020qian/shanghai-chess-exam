@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" width="45" height="45">
+  <defs>
+      <linearGradient id="body" x1="0.15" y1="0" x2="0.85" y2="1">
+        <stop offset="0%" stop-color="#5d657c"/>
+        <stop offset="48%" stop-color="#353b4d"/>
+        <stop offset="100%" stop-color="#1c1f2b"/>
+      </linearGradient>
+      <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e3ebfa"/>
+        <stop offset="100%" stop-color="#8793ab"/>
+      </linearGradient>
+      <radialGradient id="gem" cx="0.35" cy="0.3" r="0.8">
+        <stop offset="0%" stop-color="#ff9d9d"/>
+        <stop offset="45%" stop-color="#dc2626"/>
+        <stop offset="100%" stop-color="#7f1d1d"/>
+      </radialGradient>
+      
+    </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    
+      <path d="M8.5 40.8 L36.5 40.8 L34.2 36.2 L10.8 36.2 Z" fill="url(#body)" stroke="#d2dcf0" stroke-width="1.35" stroke-linejoin="round"/>
+      <path d="M9.2 40.1 L35.8 40.1" stroke="#b8c4df" stroke-width="0.9" opacity="0.55" stroke-linecap="round"/>
+      <path d="M10.8 36.2 L34.2 36.2 L32.6 33.6 L12.4 33.6 Z" fill="url(#metal)" stroke="#d2dcf0" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="11.6" y="32.2" width="21.8" height="2.2" rx="1.1" fill="url(#body)" stroke="#d2dcf0" stroke-width="1.1"/>
+    
+    
+      <circle cx="22.5" cy="6.2" r="1.9" fill="url(#metal)" stroke="#d2dcf0" stroke-width="1.1"/>
+      <path d="M22.5 8.2 C27.8 12 31.2 16.2 30.4 20.4 C29.8 23.2 26.6 24.4 22.5 24.4 C18.4 24.4 15.2 23.2 14.6 20.4 C13.8 16.2 17.2 12 22.5 8.2 Z" fill="url(#body)" stroke="#d2dcf0" stroke-width="1.35"/>
+      <path d="M20.4 13.8 L25.2 20.8" stroke="#d2dcf0" stroke-width="1.8" fill="none"/>
+      <path d="M18.2 12.8 C16.4 15.4 15.8 18 16.4 20.2" stroke="#b8c4df" stroke-width="1.4" fill="none" opacity="0.6"/>
+      <path d="M14.2 23.6 L30.8 23.6 L29.6 26.2 L15.4 26.2 Z" fill="url(#metal)" stroke="#d2dcf0" stroke-width="1.15"/>
+      <path d="M15.6 26.2 C15.4 29 14.4 30.6 13.4 32.2 L31.6 32.2 C30.6 30.6 29.6 29 29.4 26.2 Z" fill="url(#body)" stroke="#d2dcf0" stroke-width="1.35"/>
+      <circle cx="22.5" cy="24.9" r="0.95" fill="url(#gem)" stroke="#d2dcf0" stroke-width="0.6"/>
+    
+  </g>
+</svg>

@@ -16,7 +16,7 @@ export function ChessBoard({
   interactive = true,
   disabled = false,
   orientation = 'w',
-  boardTheme = 'jade',
+  boardTheme = 'gryffindor',
   pieceSet = 'cburnett',
   lastMove = null,
   showHints = true,
@@ -97,9 +97,9 @@ export function ChessBoard({
           className={`board-square ${isLight ? 'light-square' : 'dark-square'}${isSelected ? ' selected-square' : ''}${isLast ? ' last-move-square' : ''}${isKingCheck ? ' check-square' : ''}`}
           style={{
             backgroundColor: isSelected
-              ? (isLight ? '#f5f68d' : '#c8cf52')
+              ? (isLight ? '#f9dc7a' : '#d8a83e')
               : isLast
-                ? (isLight ? '#f6e37d' : '#d6b845')
+                ? (isLight ? '#f2cd6b' : '#c28f34')
                 : isLight ? theme.light : theme.dark,
           }}
           onClick={() => handleSquareClick(square, piece)}
@@ -150,7 +150,14 @@ export function ChessBoard({
   });
 
   return (
-    <div className="board-frame">
+    <div
+      className="board-frame"
+      style={{
+        '--frame-bg': theme.frame || '#2b1d22',
+        '--frame-accent': theme.accent || '#f2c14e',
+        backgroundColor: theme.frame || '#2b1d22',
+      }}
+    >
       <div className="chess-board" role="grid" aria-label={label}>
         {squares}
       </div>

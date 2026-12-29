@@ -20,7 +20,7 @@ import { getOpeningBookMoves, parsePgnCollection } from './domain/pgn.js';
 import { chooseEngineMove, getProfileForOpponent } from './engine/stockfishClient.js';
 import { playMoveSound } from './utils/sound.js';
 
-const STORAGE_KEY = 'sh-chess-exam:v1';
+const STORAGE_KEY = 'sh-chess-exam:v2';
 const BASE = import.meta.env.BASE_URL || './';
 
 function loadSaved() {
@@ -44,8 +44,8 @@ function buildInitialState() {
   }
   return {
     currentGradeId: saved.currentGradeId || 'none',
-    boardTheme: BOARD_THEMES.some((t) => t.id === saved.boardTheme) ? saved.boardTheme : 'jade',
-    pieceSet: PIECE_SETS.some((s) => s.id === saved.pieceSet) ? saved.pieceSet : 'cburnett',
+    boardTheme: BOARD_THEMES.some((t) => t.id === saved.boardTheme) ? saved.boardTheme : 'gryffindor',
+    pieceSet: PIECE_SETS.some((s) => s.id === saved.pieceSet) ? saved.pieceSet : 'wizard',
     soundEnabled: saved.soundEnabled !== false,
     promotions: Array.isArray(saved.promotions) ? saved.promotions : [],
     activeExam,
