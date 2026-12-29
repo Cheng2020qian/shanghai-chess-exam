@@ -4,23 +4,17 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  FileUp,
   Lightbulb,
   RotateCcw,
-  Sparkles,
   Swords,
-  Trash2,
   Trophy,
-  Upload,
 } from 'lucide-react';
 import { ChessBoard } from './ChessBoard.jsx';
-import { applyPuzzleSolutionStep, evaluatePuzzleMove, gamesToPuzzles, getPuzzlePosition } from '../domain/puzzle.js';
-import { parsePgnCollection } from '../domain/pgn.js';
+import { MagicHeroBanner } from './MagicHeroBanner.jsx';
+import { applyPuzzleSolutionStep, evaluatePuzzleMove, getPuzzlePosition } from '../domain/puzzle.js';
 import { playMoveSound } from '../utils/sound.js';
 
-const IMPORTED_KEY = 'chase-me:imported-puzzles:v1';
 const SOLVED_KEY = 'chase-me:solved-puzzles:v1';
-const MAX_IMPORTED = 120;
 
 function loadJson(key, fallback) {
   try {
@@ -70,7 +64,7 @@ function PuzzlePlayer({ puzzle, index, total, solvedStatus, onSolved, onPrev, on
 
   useEffect(() => {
     if (isSolved) {
-      playMoveSound('end', soundEnabled);
+      playMoveSound('win', soundEnabled);
       onSolved(puzzle.id, usedHintRef.current ? 'hinted' : 'clean');
     }
   }, [isSolved, puzzle.id, onSolved, soundEnabled]);
@@ -169,6 +163,7 @@ function PuzzlePlayer({ puzzle, index, total, solvedStatus, onSolved, onPrev, on
           boardTheme={boardTheme}
           pieceSet={pieceSet}
           lastMove={position.lastMove}
+          showMoveArrow
           label="棋谱解题棋盘"
         />
         {stripFor(bottomColor, true)}
@@ -271,39 +266,30 @@ export function PuzzleView({
   pieceSet,
   soundEnabled,
   onOpenTheme,
-  onNotify,
 }) {
-  const [importedPuzzles, setImportedPuzzles] = useState(() => {
-    const list = loadJson(IMPORTED_KEY, []);
-    return Array.isArray(list) ? list.filter((p) => p && Array.isArray(p.uciMoves)) : [];
-  });
   const [solvedMap, setSolvedMap] = useState(() => {
     const map = loadJson(SOLVED_KEY, {});
     return map && typeof map === 'object' ? map : {};
   });
   const [filter, setFilter] = useState('全部');
   const [activeId, setActiveId] = useState(null);
-  const [showHelp, setShowHelp] = useState(false);
-  const [dragOver, setDragOver] = useState(false);
   const [page, setPage] = useState(0);
   const [jumpText, setJumpText] = useState('');
-  const fileInputRef = useRef(null);
   const PAGE_SIZE = 40;
 
-  const allPuzzles = useMemo(() => [...importedPuzzles, ...repositoryPuzzles], [importedPuzzles, repositoryPuzzles]);
+  const allPuzzles = repositoryPuzzles;
   const categories = useMemo(() => {
     const base = ['一步杀', '两步杀', '三步杀'];
     const extras = [...new Set(allPuzzles.map((p) => p.category))].filter((c) => !base.includes(c));
     const volumes = extras.filter((c) => c.startsWith('第') && c.includes('册'));
     const others = extras.filter((c) => !volumes.includes(c));
-    return ['全部', ...volumes, ...base, ...others, '本机导入'];
+    return ['全部', ...volumes, ...base, ...others];
   }, [allPuzzles]);
 
   const filtered = useMemo(() => {
     if (filter === '全部') return allPuzzles;
-    if (filter === '本机导入') return importedPuzzles;
     return allPuzzles.filter((p) => p.category === filter);
-  }, [allPuzzles, filter, importedPuzzles]);
+  }, [allPuzzles, filter]);
 
   useEffect(() => {
     if (!filtered.length) return;
@@ -328,83 +314,23 @@ export function PuzzleView({
     try { localStorage.setItem(SOLVED_KEY, JSON.stringify(solvedMap)); } catch { /* 忽略存储上限 */ }
   }, [solvedMap]);
 
-  useEffect(() => {
-    try { localStorage.setItem(IMPORTED_KEY, JSON.stringify(importedPuzzles.slice(0, MAX_IMPORTED))); } catch { /* 忽略存储上限 */ }
-  }, [importedPuzzles]);
-
   const handleSolved = useCallback((id, quality) => {
     setSolvedMap((prev) => (prev[id] === 'clean' ? prev : { ...prev, [id]: quality }));
   }, []);
-
-  const importFiles = async (files) => {
-    const list = Array.from(files || []);
-    const added = [];
-    let skipped = 0;
-    for (const file of list) {
-      try {
-        const { games, errors } = parsePgnCollection(await file.text());
-        skipped += errors.length;
-        const puzzles = gamesToPuzzles(games, {
-          idPrefix: `imp-${Date.now()}`,
-          source: 'import',
-          fallbackCategory: file.name.replace(/\.(pgn|txt)$/i, ''),
-        });
-        puzzles.forEach((p, i) => {
-          added.push({ ...p, id: `${p.id}-${i}`, category: p.category === '本机导入' ? '本机导入' : p.category, importedBy: file.name });
-        });
-      } catch {
-        skipped += 1;
-      }
-    }
-    if (added.length) {
-      setImportedPuzzles((prev) => [...added, ...prev].slice(0, MAX_IMPORTED));
-      setFilter('本机导入');
-      onNotify?.(`已导入 ${added.length} 道解题棋谱${skipped ? `（${skipped} 段无效已跳过）` : ''}`);
-    } else {
-      onNotify?.('没有解析到有效题目，请检查 PGN 中是否包含合法着法');
-    }
-  };
 
   const solvedCount = allPuzzles.filter((p) => solvedMap[p.id]).length;
 
   return (
     <div className="puzzle-page">
-      <section className="study-hero puzzle-hero">
-        <div>
-          <p className="eyebrow">棋谱解题 · 可导入 PGN 题库</p>
-          <h1>读透局面，<br />像巫师一样找到制胜一招。</h1>
-          <p>从一步杀到多步连将：你走出正解，对手自动应招。内置蓝宝书式分级混编题（不提前透露是将杀还是得子），支持导入自定义 PGN 解题文件。大题库来源：Lichess puzzle database（CC0 1.0 开放许可）。</p>
-        </div>
-        <div className="study-hero-actions">
-          <button type="button" className="btn btn-primary btn-lg" onClick={() => fileInputRef.current?.click()}>
-            <Upload size={18} /> 导入解题 PGN
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setShowHelp((v) => !v)}>
-            <FileUp size={16} /> 题库格式与线上替换
-          </button>
-          <input ref={fileInputRef} type="file" accept=".pgn,.txt" multiple hidden onChange={(e) => { importFiles(e.target.files); e.target.value = ''; }} />
-        </div>
-      </section>
-
-      {showHelp && (
-        <section className="card pgn-help-card">
-          <div className="pgn-help-head">
-            <Sparkles size={20} />
-            <div><strong>导入或替换解题 PGN 的规则</strong><span>支持带 [FEN] 局面头的题目，也可从标准初始局面开始。</span></div>
-          </div>
-          <ol className="help-steps">
-            <li>每盘 PGN 就是一道题：从起始局面（可用 <code>[SetUp "1"]</code> 加 <code>[FEN "..."]</code> 指定）开始，依次写“解题方着法、对手应招着法”，最后一着必须是解题方的制胜手。</li>
-            <li>可用 <code>{'{中文提示}'}</code> 写在对应着法后作为“提示思路”的内容；用 <code>[Category "一步杀"]</code> 指定分类，<code>[Level "无级–6级"]</code> 指定建议级别。</li>
-            <li>线上长期替换：将文件放进仓库 <code>public/puzzles/</code> 并更新同目录 <code>manifest.json</code>；临时练习直接在本页导入，文件最多在本机浏览器保留 {MAX_IMPORTED} 题。</li>
-          </ol>
-        </section>
-      )}
+      <MagicHeroBanner
+        eyebrow="棋谱解题 · 魔法思维训练营"
+        caption={`内置题库统一由后台更新（当前共 ${allPuzzles.length} 题）· 金色箭头标识行进路径`}
+      />
 
       <div className="study-filter-bar">
         <div className="filter-pills">
           {categories.map((cat) => {
-            const count = cat === '全部' ? allPuzzles.length : cat === '本机导入' ? importedPuzzles.length : allPuzzles.filter((p) => p.category === cat).length;
-            if (cat === '本机导入' && count === 0) return null;
+            const count = cat === '全部' ? allPuzzles.length : allPuzzles.filter((p) => p.category === cat).length;
             return (
               <button
                 type="button"
@@ -424,12 +350,7 @@ export function PuzzleView({
         </span>
       </div>
 
-      <div
-        className={`puzzle-workspace-wrap${dragOver ? ' drag-active' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragOver(false); }}
-        onDrop={(e) => { e.preventDefault(); setDragOver(false); importFiles(e.dataTransfer.files); }}
-      >
+      <div className="puzzle-workspace-wrap">
         <aside className="card library-panel puzzle-library">
           <div className="library-head">
             <strong>题目列表</strong>
@@ -486,21 +407,8 @@ export function PuzzleView({
           )}
           {!puzzlesLoading && !filtered.length && (
             <div className="empty-state">
-              当前分类还没有题目。点上方“导入解题 PGN”添加，或把文件直接拖进本页。
+              当前分类还没有题目，题库统一由后台在仓库 public/puzzles 目录更新。
             </div>
-          )}
-          {importedPuzzles.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm clear-import-btn"
-              onClick={() => {
-                setImportedPuzzles([]);
-                if (filter === '本机导入') setFilter('全部');
-                onNotify('已清空本机导入的题目');
-              }}
-            >
-              <Trash2 size={14} /> 清空本机导入（{importedPuzzles.length}）
-            </button>
           )}
         </aside>
 
@@ -523,7 +431,7 @@ export function PuzzleView({
           <div className="card empty-puzzle-card">
             <Swords size={32} />
             <h2>{puzzlesLoading ? '正在加载内置题库…' : '该分类暂无题目'}</h2>
-            <p className="muted-text">你可以切换到“全部”，或导入本地 PGN 题库文件立即开始练习。</p>
+            <p className="muted-text">你可以切换到“全部”，或等待后台更新该分类题库。</p>
           </div>
         )}
       </div>

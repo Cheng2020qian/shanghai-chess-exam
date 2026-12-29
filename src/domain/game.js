@@ -13,8 +13,8 @@ export function buildPgnFromGame(game) {
   const chess = new Chess(game.initialFen);
   for (const san of game.moves) chess.move(san);
   chess.setHeader('Event', `上海升级赛模拟 · 第${game.round}轮`);
-  chess.setHeader('White', game.playerColor === 'w' ? '学生' : game.opponentName);
-  chess.setHeader('Black', game.playerColor === 'b' ? '学生' : game.opponentName);
+  chess.setHeader('White', game.playerColor === 'w' ? (game.playerName || '学生') : game.opponentName);
+  chess.setHeader('Black', game.playerColor === 'b' ? (game.playerName || '学生') : game.opponentName);
   const resultTag = game.result
     ? game.result.winner === 'w' ? '1-0' : game.result.winner === 'b' ? '0-1' : '1/2-1/2'
     : '*';

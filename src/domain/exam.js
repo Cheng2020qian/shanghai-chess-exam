@@ -28,6 +28,7 @@ function gameFromPairing(session, pairing) {
   return createGame({
     pairing,
     playerId: STUDENT_ID,
+    playerName: session.studentName || '学生',
     opponentName: opponent.name,
     opponentRating: opponent.rating,
     round: session.tournament.currentRound,
@@ -42,6 +43,7 @@ export function createExamSession(levelId, options = {}) {
   const session = {
     id: options.id || `exam-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     levelId,
+    studentName: options.studentName || '学生',
     clockMinutes: options.clockMinutes || level.defaultClockMinutes,
     createdAt: Date.now(),
     status: 'playing',
@@ -110,7 +112,7 @@ export function resignExamSession(session, now = Date.now()) {
     result: {
       type: 'resign',
       winner: session.game.playerColor === 'w' ? 'b' : 'w',
-      reasonText: '学生认输，本局判负',
+      reasonText: `${session.studentName || '学生'}认输，本局判负`,
     },
   };
   return finalizeCurrentGame(session, game);

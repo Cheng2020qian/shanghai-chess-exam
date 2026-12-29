@@ -1,51 +1,42 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  BookMarked,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   Copy,
   Download,
-  FileUp,
-  FolderOpen,
   Lightbulb,
   Pause,
   Play,
   RotateCcw,
-  Upload,
 } from 'lucide-react';
 import { Chess } from 'chess.js';
 import { getPositionAtPly } from '../domain/pgn.js';
 import { ChessBoard } from './ChessBoard.jsx';
+import { MagicHeroBanner } from './MagicHeroBanner.jsx';
 import { copyText, downloadText } from '../utils/files.js';
 
 export function StudyView({
   repositoryGames,
-  importedGames,
   loading,
   boardTheme,
   pieceSet,
-  onImportFiles,
   onOpenTheme,
   onNotify,
 }) {
-  const allGames = useMemo(() => [...importedGames, ...repositoryGames], [importedGames, repositoryGames]);
+  const allGames = repositoryGames;
   const [activeGameId, setActiveGameId] = useState(null);
   const [filter, setFilter] = useState('全部');
   const [ply, setPly] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [orientation, setOrientation] = useState('w');
-  const [dragOver, setDragOver] = useState(false);
-  const [showHelp, setShowHelp] = useState(false);
-  const fileInputRef = useRef(null);
 
   const filteredGames = useMemo(() => {
     if (filter === '全部') return allGames;
-    if (filter === '本机导入') return importedGames;
     return allGames.filter((game) => game.category === filter);
-  }, [allGames, filter, importedGames]);
+  }, [allGames, filter]);
 
   useEffect(() => {
     if (!filteredGames.length) return;
@@ -93,58 +84,16 @@ export function StudyView({
     : '';
   const sideToMove = position ? new Chess(position.fen).turn() : 'w';
 
-  const handleFiles = async (files) => {
-    const list = Array.from(files || []).filter((file) => /\.(pgn|txt)$/i.test(file.name) || file.type.startsWith('text'));
-    if (!list.length) {
-      onNotify('请选择 .pgn 或文本棋谱文件');
-      return;
-    }
-    await onImportFiles(list);
-  };
-
   return (
     <div className="study-page">
-      <section className="study-hero">
-        <div>
-          <p className="eyebrow">PGN 棋谱库 · 可替换 · 可导入</p>
-          <h1>棋谱不只是结果，<br />把每一步的理由讲明白。</h1>
-          <p>仓库棋谱与本地导入分开管理。你可以在线替换 `.pgn` 文件长期更新，也可以临时拖入一份棋谱立即复盘。</p>
-        </div>
-        <div className="study-hero-actions">
-          <button type="button" className="btn btn-primary btn-lg" onClick={() => fileInputRef.current?.click()}>
-            <Upload size={18} /> 导入 PGN 棋谱
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setShowHelp((v) => !v)}>
-            <FolderOpen size={16} /> 如何线上更新棋谱
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pgn,.txt"
-            multiple
-            hidden
-            onChange={(event) => { handleFiles(event.target.files); event.target.value = ''; }}
-          />
-        </div>
-      </section>
-
-      {showHelp && (
-        <section className="card pgn-help-card">
-          <div className="pgn-help-head">
-            <BookMarked size={20} />
-            <div><strong>更新线上棋谱只需要两步</strong><span>无需改动 React 代码，也不需要数据库。</span></div>
-          </div>
-          <ol className="help-steps">
-            <li>把新的标准 <code>.pgn</code> 文件放进仓库的 <code>public/pgn/</code> 目录（或覆盖同名文件）。</li>
-            <li>若是新文件，在 <code>public/pgn/manifest.json</code> 的 <code>collections</code> 数组里加上文件名与标题。提交并推送 GitHub，GitHub Pages 自动更新。</li>
-          </ol>
-          <p>支持标准线性 PGN 与 <code>{'{中文注释}'}</code>；可选 <code>[Level "..."]</code>、<code>[Notes "..."]</code> 标签。AI 对手开局前 12 步也会参考这份棋谱库的主线变化。详细说明见目录内《使用说明.txt》。</p>
-        </section>
-      )}
+      <MagicHeroBanner
+        eyebrow="棋谱研习 · 名局精讲与开局主线"
+        caption={`精选线上棋谱 ${loading ? '读取中…' : `${allGames.length} 盘`} · 金色箭头标识棋子行进路径`}
+      />
 
       <div className="study-filter-bar">
         <div className="filter-pills">
-          {['全部', '名局精讲', '开局主线', '本机导入'].map((item) => (
+          {['全部', '名局精讲', '开局主线'].map((item) => (
             <button
               type="button"
               key={item}
@@ -152,21 +101,13 @@ export function StudyView({
               onClick={() => setFilter(item)}
             >
               {item}
-              {item === '本机导入' && importedGames.length > 0 && <span>{importedGames.length}</span>}
             </button>
           ))}
         </div>
         <span className="muted-text">{loading ? '正在读取仓库棋谱…' : `共 ${filteredGames.length} 盘棋`}</span>
       </div>
 
-      <div
-        className={`study-workspace${dragOver ? ' drag-active' : ''}`}
-        onDragOver={(event) => { event.preventDefault(); setDragOver(true); }}
-        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragOver(false); }}
-        onDrop={(event) => { event.preventDefault(); setDragOver(false); handleFiles(event.dataTransfer.files); }}
-      >
-        {dragOver && <div className="drop-overlay"><Upload size={34} /><strong>松开鼠标，立即导入 PGN</strong></div>}
-
+      <div className="study-workspace">
         <aside className="card library-panel">
           <div className="library-head">
             <strong>棋谱目录</strong>
@@ -187,7 +128,7 @@ export function StudyView({
               </button>
             ))}
             {!loading && !filteredGames.length && (
-              <div className="empty-state">当前分类暂无棋谱。点击右上角“导入 PGN”添加本地棋谱。</div>
+              <div className="empty-state">当前分类暂无棋谱，请由后台在 public/pgn 目录更新题库。</div>
             )}
           </div>
         </aside>
@@ -207,6 +148,7 @@ export function StudyView({
                 boardTheme={boardTheme}
                 pieceSet={pieceSet}
                 lastMove={position.lastMove}
+                showMoveArrow
                 label="棋谱研习棋盘"
               />
               <div className="playback-card card">
@@ -254,7 +196,7 @@ export function StudyView({
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOrientation((o) => (o === 'w' ? 'b' : 'w'))}>
                     <RotateCcw size={15} /> 翻转棋盘
                   </button>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenTheme}>棋盘与棋子风格</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenTheme}>学院与棋具风格</button>
                 </div>
               </div>
             </div>
@@ -325,10 +267,6 @@ export function StudyView({
             </aside>
           </>
         )}
-      </div>
-
-      <div className="study-footer-hint">
-        <FileUp size={15} /> 小技巧：可以把整个 `.pgn` 文件直接拖到本页任意位置，支持一次拖入多盘棋的文件。
       </div>
     </div>
   );

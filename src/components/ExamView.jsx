@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   ChevronRight,
@@ -16,11 +16,12 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { BOARD_THEMES, getLevel, HOUSE_META, LEVELS, SOURCE_META } from '../domain/levels.js';
+import { BOARD_THEMES, getLevel, HOUSE_META, SOURCE_META } from '../domain/levels.js';
 import { buildPgnFromGame, formatClock, replayGame } from '../domain/game.js';
 import { canConfirmPromotion, getExamScore } from '../domain/exam.js';
 import { getPlayerMap, getStandings, getStudentPairing, STUDENT_ID } from '../domain/tournament.js';
 import { ChessBoard, pieceSrc } from './ChessBoard.jsx';
+import { SpellResultOverlay } from './SpellResultOverlay.jsx';
 import { downloadText, copyText } from '../utils/files.js';
 
 function scoreLabel(score) {
@@ -32,40 +33,26 @@ function roundTimeLabel(level, round) {
   return level.roundTimes[Math.min(round - 1, level.roundTimes.length - 1)] || '';
 }
 
-function LevelRail({ selectedLevelId, onSelectLevel, profile }) {
-  const promotedFrom = new Set(profile.promotions.map((item) => item.fromGradeId));
+function FxDemoCard({ onPreview, compact = false }) {
   return (
-    <aside className="level-rail">
-      <div className="rail-heading">
-        <span>选择报考原级位</span>
-        <small>10 个等级模拟</small>
+    <section className={`card fx-demo-card${compact ? ' fx-demo-compact' : ''}`}>
+      <div className="fx-demo-head">
+        <Sparkles size={17} />
+        <div>
+          <strong>比赛结算魔法特效（Demo 预览）</strong>
+          <span>点击按钮即可查看对应咒语动画与配音效果</span>
+        </div>
       </div>
-      <div className="level-list">
-        {LEVELS.map((level) => {
-          const isSelected = level.id === selectedLevelId;
-          const passed = promotedFrom.has(level.id);
-          return (
-            <button
-              type="button"
-              key={level.id}
-              className={`level-item${isSelected ? ' active' : ''}`}
-              onClick={() => onSelectLevel(level.id)}
-            >
-              <span className="level-badge">{level.grade}</span>
-              <span className="level-item-main">
-                <strong>升 {level.nextGrade}</strong>
-                <small>{level.rounds} 轮 · {level.targetScore} 分升级</small>
-              </span>
-              {passed && <span className="passed-mini" title="模拟已通过"><ShieldCheck size={15} /></span>}
-            </button>
-          );
-        })}
+      <div className="fx-demo-buttons">
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => onPreview('win')}>预览胜利 · 守护神咒</button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPreview('draw')}>预览和棋 · 时间转换</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onPreview('loss')}>预览惜败 · 昏昏倒地</button>
       </div>
-    </aside>
+    </section>
   );
 }
 
-function ExamSetup({ level, clockMinutes, onClockChange, onStart, activeSession, onResume }) {
+function ExamSetup({ level, clockMinutes, onClockChange, onStart, activeSession, onResume, onPreviewFx }) {
   return (
     <div className="setup-stack">
       {activeSession && activeSession.status !== 'promoted' && (
@@ -165,9 +152,11 @@ function ExamSetup({ level, clockMinutes, onClockChange, onStart, activeSession,
           <button type="button" className="btn btn-primary btn-lg" onClick={() => onStart(level.id, clockMinutes)}>
             开始本场模拟 · 第1轮 <ChevronRight size={19} />
           </button>
-          <span>完成后须下满 {level.rounds} 盘且达到 {level.targetScore} 分，才可点击“确认升级”。</span>
+          <span>完成后须下满 {level.rounds} 盘且达到 {level.targetScore} 分，才可点击“确认升级”。切换级别请使用页面右上角的级位下拉框。</span>
         </div>
       </section>
+
+      <FxDemoCard onPreview={onPreviewFx} />
     </div>
   );
 }
@@ -211,7 +200,7 @@ function MoveTable({ moves }) {
   );
 }
 
-function StandingsTable({ tournament }) {
+function StandingsTable({ tournament, studentName }) {
   const standings = getStandings(tournament);
   const top = standings.slice(0, 8);
   const student = standings.find((p) => p.id === STUDENT_ID);
@@ -226,17 +215,17 @@ function StandingsTable({ tournament }) {
       ) : (
         <div className={`standings-row${player.id === STUDENT_ID ? ' me' : ''}`} key={player.id}>
           <span>{player.rank}</span>
-          <span>{player.id === STUDENT_ID ? '我（学生）' : `${player.name} · 模拟`}</span>
+          <span>{player.id === STUDENT_ID ? `${studentName}（我）` : `${player.name} · 模拟`}</span>
           <strong>{scoreLabel(player.score)}</strong>
           <span>{scoreLabel(player.buchholz || 0)}</span>
         </div>
       ))}
-      {student && <div className="standings-footnote">我目前位列第 {student.rank} 名（共 {tournament.size} 人）</div>}
+      {student && <div className="standings-footnote">{studentName} 目前位列第 {student.rank} 名（共 {tournament.size} 人）</div>}
     </div>
   );
 }
 
-function RoundReviewPanel({ session, onNextRound, onShowPgn }) {
+function RoundReviewPanel({ session, onNextRound, onShowPgn, studentName }) {
   const level = getLevel(session.levelId);
   const last = session.history[session.history.length - 1];
   const nextPairing = getStudentPairing(session.tournament);
@@ -261,7 +250,7 @@ function RoundReviewPanel({ session, onNextRound, onShowPgn }) {
           <div className="opponent-medallion">{nextOpponent?.name?.slice(0, 1)}</div>
           <div>
             <strong>第 {last.round + 1} 轮 对阵 {nextOpponent?.name}</strong>
-            <span>学生{nextColor} · 对手参考棋力 {nextOpponent?.rating}</span>
+            <span>{studentName}{nextColor} · 对手参考棋力 {nextOpponent?.rating}</span>
           </div>
         </div>
         <div className="next-meta">
@@ -373,6 +362,7 @@ export function ExamView({
   onOpenTheme,
   onBoardThemeChange,
   onNotify,
+  studentName = '学生',
 }) {
   const level = getLevel(selectedLevelId);
   const session = profile.activeExam;
@@ -381,6 +371,26 @@ export function ExamView({
   const [panelTab, setPanelTab] = useState('moves');
   const [flipped, setFlipped] = useState(false);
   const [pgnPreview, setPgnPreview] = useState(null);
+  const [fxOverlay, setFxOverlay] = useState(null);
+
+  const openFx = (kind, extra = {}) => {
+    setFxOverlay({ kind, key: Date.now(), ...extra });
+  };
+
+  const historyCount = matchingSession?.history.length || 0;
+  const lastHistoryRef = useRef({ examId: matchingSession?.id, count: historyCount });
+  useEffect(() => {
+    const prev = lastHistoryRef.current;
+    const examId = matchingSession?.id;
+    if (prev.examId === examId && historyCount > prev.count && matchingSession) {
+      const last = matchingSession.history[matchingSession.history.length - 1];
+      openFx(last.score === 1 ? 'win' : last.score === 0.5 ? 'draw' : 'loss', {
+        scoreText: `本局积分 ${last.resultText} · 累计 ${scoreLabel(getExamScore(matchingSession))} / ${level.targetScore}`,
+        reasonText: last.reasonText,
+      });
+    }
+    lastHistoryRef.current = { examId, count: historyCount };
+  }, [historyCount, matchingSession?.id]);
 
   const handleSelectLevel = (id) => {
     setClockMinutes(getLevel(id).defaultClockMinutes);
@@ -423,29 +433,11 @@ export function ExamView({
         <div className="hero-slogan">
           <span className="slogan-crest">{houseInfo.crest}</span>
           <h1 className="house-motto">{houseInfo.motto}</h1>
-          <p className="house-subline">{houseInfo.subline}</p>
-        </div>
-        <div className="house-switch-row" role="group" aria-label="切换学院横幅">
-          {Object.values(HOUSE_META).map((h) => (
-            <button
-              type="button"
-              key={h.id}
-              className={`house-switch-btn${h.id === houseInfo.id ? ' active' : ''}`}
-              onClick={() => onBoardThemeChange(h.id)}
-            >
-              {h.enName}
-            </button>
-          ))}
+          <p className="house-subline">{houseInfo.subline} · 当前学院：{houseInfo.shortName}（在外观中切换）</p>
         </div>
       </section>
 
-      <div className="exam-workspace">
-        <LevelRail
-          selectedLevelId={selectedLevelId}
-          onSelectLevel={handleSelectLevel}
-          profile={profile}
-        />
-
+      <div className="exam-workspace single-column">
         <main className="exam-main">
           {!matchingSession && (
             <ExamSetup
@@ -455,6 +447,10 @@ export function ExamView({
               onStart={onStartExam}
               activeSession={session}
               onResume={() => handleSelectLevel(session.levelId)}
+              onPreviewFx={(kind) => openFx(kind, {
+                scoreText: '特效演示',
+                reasonText: '正式对局每轮结束时会自动播放对应胜负结算动画',
+              })}
             />
           )}
 
@@ -474,14 +470,14 @@ export function ExamView({
             <div className="arena-layout">
               <div className="board-column">
                 <PlayerStrip
-                  name={topColor === game.playerColor ? '我（学生）' : game.opponentName}
+                  name={topColor === game.playerColor ? `${studentName}（我）` : game.opponentName}
                   subtitle={topColor === game.playerColor
                     ? `本场目标：${level.grade}升${level.nextGrade}`
                     : `虚拟对手 · 参考棋力 ${game.opponentRating}`}
                   timeMs={topColor === 'w' ? game.whiteTimeMs : game.blackTimeMs}
                   isTurn={clockActive && game.turn === topColor}
                   avatarColor={topColor === game.playerColor ? '#4f46e5' : '#8b5cf6'}
-                  avatarText={topColor === game.playerColor ? '我' : game.opponentName.slice(0, 1)}
+                  avatarText={topColor === game.playerColor ? studentName.slice(0, 1) : game.opponentName.slice(0, 1)}
                   isThinking={clockActive && game.turn !== game.playerColor && topColor === game.turn}
                 />
 
@@ -497,14 +493,14 @@ export function ExamView({
                 />
 
                 <PlayerStrip
-                  name={bottomColor === game.playerColor ? '我（学生）' : game.opponentName}
+                  name={bottomColor === game.playerColor ? `${studentName}（我）` : game.opponentName}
                   subtitle={bottomColor === game.playerColor
                     ? `本场目标：${level.grade}升${level.nextGrade}`
                     : `虚拟对手 · 参考棋力 ${game.opponentRating}`}
                   timeMs={bottomColor === 'w' ? game.whiteTimeMs : game.blackTimeMs}
                   isTurn={clockActive && game.turn === bottomColor}
                   avatarColor={bottomColor === game.playerColor ? '#4f46e5' : '#8b5cf6'}
-                  avatarText={bottomColor === game.playerColor ? '我' : game.opponentName.slice(0, 1)}
+                  avatarText={bottomColor === game.playerColor ? studentName.slice(0, 1) : game.opponentName.slice(0, 1)}
                   isThinking={clockActive && game.turn !== game.playerColor && bottomColor === game.turn}
                 />
 
@@ -577,12 +573,15 @@ export function ExamView({
                   <p className="tiny-note">完成 {completedRounds}/{level.rounds} 盘。每盘胜 1 分、和 0.5 分、负 0 分；超时判负。</p>
                 </section>
 
+                <FxDemoCard compact onPreview={(kind) => openFx(kind, { scoreText: '特效演示', reasonText: '预览模式不影响当前比赛成绩' })} />
+
                 {matchingSession.status === 'round-review' ? (
                   <div className="card side-card">
                     <RoundReviewPanel
                       session={matchingSession}
                       onNextRound={onNextRound}
                       onShowPgn={setPgnPreview}
+                      studentName={studentName}
                     />
                   </div>
                 ) : (
@@ -632,7 +631,7 @@ export function ExamView({
                       </div>
                     </>
                   ) : (
-                    <StandingsTable tournament={matchingSession.tournament} />
+                    <StandingsTable tournament={matchingSession.tournament} studentName={studentName} />
                   )}
                 </section>
               </aside>
@@ -657,6 +656,18 @@ export function ExamView({
             <pre className="pgn-pre">{pgnPreview.pgn}</pre>
           </section>
         </div>
+      )}
+
+      {fxOverlay && (
+        <SpellResultOverlay
+          key={fxOverlay.key}
+          resultKind={fxOverlay.kind}
+          scoreText={fxOverlay.scoreText}
+          reasonText={fxOverlay.reasonText}
+          studentName={studentName}
+          soundEnabled={profile.soundEnabled !== false}
+          onClose={() => setFxOverlay(null)}
+        />
       )}
     </div>
   );

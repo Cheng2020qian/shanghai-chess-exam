@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Crown, Palette, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { Crown, LogOut, Palette, ShieldCheck, UserCog, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { ExamView } from './components/ExamView.jsx';
 import { StudyView } from './components/StudyView.jsx';
 import { RulesView } from './components/RulesView.jsx';
 import { PuzzleView } from './components/PuzzleView.jsx';
+import { AdminView } from './components/AdminView.jsx';
+import { LoginScreen } from './components/LoginScreen.jsx';
 import { gamesToPuzzles } from './domain/puzzle.js';
 import { ThemeModal } from './components/ThemeModal.jsx';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
-import { BOARD_THEMES, GRADE_LABELS, HOUSE_META, LEVELS, PIECE_SETS, getLevel } from './domain/levels.js';
+import { BOARD_THEMES, GRADE_LABELS, LEVELS, PIECE_SETS, getLevel } from './domain/levels.js';
 import {
   confirmPromotion,
   createExamSession,
+  getExamScore,
   offerDraw,
   playExamMove,
   resignExamSession,
@@ -21,27 +24,22 @@ import { replayGame } from './domain/game.js';
 import { getOpeningBookMoves, parsePgnCollection, splitPgnGames } from './domain/pgn.js';
 import { chooseEngineMove, getProfileForOpponent } from './engine/stockfishClient.js';
 import { playMoveSound } from './utils/sound.js';
+import { getSessionUser, getStudentProfile, logoutStudent, saveStudentProfile } from './utils/profiles.js';
 
-const STORAGE_KEY = 'sh-chess-exam:v3';
 const BASE = import.meta.env.BASE_URL || './';
 
-function loadSaved() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-function buildInitialState() {
-  const saved = loadSaved() || {};
+function buildInitialState(currentUser) {
+  const saved = getStudentProfile(currentUser) || {};
   let activeExam = saved.activeExam || null;
-  if (activeExam?.status === 'playing') {
+  if (activeExam) {
     activeExam = {
       ...activeExam,
-      game: { ...activeExam.game, lastTickAt: activeExam.game.result ? activeExam.game.lastTickAt : Date.now() },
+      studentName: currentUser,
+      game: {
+        ...activeExam.game,
+        playerName: currentUser,
+        lastTickAt: activeExam.status === 'playing' && !activeExam.game.result ? Date.now() : activeExam.game.lastTickAt,
+      },
     };
   }
   return {
@@ -50,6 +48,7 @@ function buildInitialState() {
     pieceSet: PIECE_SETS.some((s) => s.id === saved.pieceSet) ? saved.pieceSet : 'wizard',
     soundEnabled: saved.soundEnabled !== false,
     promotions: Array.isArray(saved.promotions) ? saved.promotions : [],
+    examRecords: Array.isArray(saved.examRecords) ? saved.examRecords : [],
     activeExam,
   };
 }
@@ -62,21 +61,59 @@ function soundKindForMove(game, move) {
 }
 
 export default function App() {
-  const [initial] = useState(buildInitialState);
+  const [currentUser, setCurrentUser] = useState(() => getSessionUser());
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [profileVersion, setProfileVersion] = useState(0);
+
+  if (adminOpen) {
+    return (
+      <AdminView
+        onClose={() => {
+          setAdminOpen(false);
+          setProfileVersion((v) => v + 1);
+        }}
+        onDataChanged={() => setProfileVersion((v) => v + 1)}
+      />
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <LoginScreen
+        onLogin={(name) => setCurrentUser(name)}
+        onOpenAdmin={() => setAdminOpen(true)}
+      />
+    );
+  }
+
+  return (
+    <MainApp
+      key={`${currentUser}:${profileVersion}`}
+      currentUser={currentUser}
+      onOpenAdmin={() => setAdminOpen(true)}
+      onLogout={() => {
+        logoutStudent();
+        setCurrentUser(null);
+      }}
+    />
+  );
+}
+
+function MainApp({ currentUser, onOpenAdmin, onLogout }) {
+  const [initial] = useState(() => buildInitialState(currentUser));
   const [tab, setTab] = useState('exam');
-  const [selectedLevelId, setSelectedLevelId] = useState(initial.activeExam?.levelId || 'none');
+  const [selectedLevelId, setSelectedLevelId] = useState(initial.activeExam?.levelId || initial.currentGradeId || 'none');
   const [currentGradeId, setCurrentGradeId] = useState(initial.currentGradeId);
   const [boardTheme, setBoardTheme] = useState(initial.boardTheme);
   const [pieceSet, setPieceSet] = useState(initial.pieceSet);
   const [soundEnabled, setSoundEnabled] = useState(initial.soundEnabled);
   const [promotions, setPromotions] = useState(initial.promotions);
+  const [examRecords, setExamRecords] = useState(initial.examRecords);
   const [activeExam, setActiveExam] = useState(initial.activeExam);
   const examRef = useRef(activeExam);
   examRef.current = activeExam;
 
-
   const [repositoryGames, setRepositoryGames] = useState([]);
-  const [importedGames, setImportedGames] = useState([]);
   const [pgnLoading, setPgnLoading] = useState(true);
   const [repositoryPuzzles, setRepositoryPuzzles] = useState([]);
   const [puzzlesLoading, setPuzzlesLoading] = useState(true);
@@ -92,14 +129,30 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        currentGradeId, boardTheme, pieceSet, soundEnabled, promotions, activeExam,
-      }));
-    } catch {
-      // 存储空间不足时保持当前内存状态可用
-    }
-  }, [currentGradeId, boardTheme, pieceSet, soundEnabled, promotions, activeExam]);
+    saveStudentProfile(currentUser, {
+      currentGradeId, boardTheme, pieceSet, soundEnabled, promotions, examRecords, activeExam,
+    });
+  }, [currentUser, currentGradeId, boardTheme, pieceSet, soundEnabled, promotions, examRecords, activeExam]);
+
+  // 每场考级首次完赛时写入该学生的历史考级记录
+  useEffect(() => {
+    if (!activeExam || (activeExam.status !== 'finished' && activeExam.status !== 'promoted')) return;
+    const level = getLevel(activeExam.levelId);
+    const score = getExamScore(activeExam);
+    if (examRecords.some((r) => r.examId === activeExam.id)) return;
+    setExamRecords((prev) => (prev.some((r) => r.examId === activeExam.id) ? prev : [
+      ...prev,
+      {
+        examId: activeExam.id,
+        levelId: activeExam.levelId,
+        score,
+        targetScore: level.targetScore,
+        rounds: level.rounds,
+        passed: score >= level.targetScore,
+        finishedAt: Date.now(),
+      },
+    ]));
+  }, [activeExam, examRecords]);
 
   useEffect(() => {
     let cancelled = false;
@@ -126,7 +179,7 @@ export default function App() {
         );
         if (!cancelled) setRepositoryGames(results.flat());
       } catch {
-        if (!cancelled) notify('仓库棋谱读取失败，可在“棋谱研习”手动导入 PGN');
+        if (!cancelled) notify('线上棋谱读取失败，请检查网络或仓库 public/pgn 题库配置');
       } finally {
         if (!cancelled) setPgnLoading(false);
       }
@@ -149,7 +202,6 @@ export default function App() {
             if (!res.ok) throw new Error(`${collection.file} 读取失败`);
             const text = await res.text();
             const chunks = splitPgnGames(text);
-            // 大题库分批解析并让步给浏览器渲染，避免一次性阻塞主线程约2秒
             const allGames = [];
             for (let i = 0; i < chunks.length; i += 100) {
               const { games } = parsePgnCollection(chunks.slice(i, i + 100).join('\n\n'));
@@ -161,7 +213,7 @@ export default function App() {
         );
         if (!cancelled) setRepositoryPuzzles(results.flat());
       } catch {
-        if (!cancelled) notify('内置解题题库读取失败，可手动导入解题 PGN');
+        if (!cancelled) notify('内置解题题库读取失败，请检查仓库 public/puzzles 配置');
       } finally {
         if (!cancelled) setPuzzlesLoading(false);
       }
@@ -170,7 +222,6 @@ export default function App() {
     return () => { cancelled = true; };
   }, [notify]);
 
-  // AI 对手回合：调用本地 Stockfish 引擎并应用着法
   const isAiTurn = Boolean(
     activeExam
     && activeExam.status === 'playing'
@@ -187,7 +238,7 @@ export default function App() {
     const { game } = sessionSnapshot;
     const level = getLevel(sessionSnapshot.levelId);
     const profile = getProfileForOpponent(level, game.opponentRating);
-    const bookMoves = getOpeningBookMoves([...importedGames, ...repositoryGames], game.uciMoves);
+    const bookMoves = getOpeningBookMoves(repositoryGames, game.uciMoves);
     const startedAt = Date.now();
 
     chooseEngineMove({
@@ -219,9 +270,8 @@ export default function App() {
     }).catch(() => {});
 
     return () => { cancelled = true; };
-  }, [isAiTurn, aiExamId, aiPlyCount, activeExam?.game.turn, importedGames, repositoryGames, soundEnabled]);
+  }, [isAiTurn, aiExamId, aiPlyCount, activeExam?.game.turn, repositoryGames, soundEnabled]);
 
-  // 棋钟计时：每 250ms 结算一次增量
   useEffect(() => {
     if (!activeExam || activeExam.status !== 'playing' || activeExam.game.result) return undefined;
     const timer = setInterval(() => {
@@ -239,7 +289,7 @@ export default function App() {
 
   const handleStartExam = (levelId, clockMinutes) => {
     const launch = () => {
-      const session = createExamSession(levelId, { clockMinutes });
+      const session = createExamSession(levelId, { clockMinutes, studentName: currentUser });
       setActiveExam(session);
       setSelectedLevelId(levelId);
       notify(`已创建 ${getLevel(levelId).grade}升${getLevel(levelId).nextGrade} 模拟赛，第1轮开始`);
@@ -281,36 +331,8 @@ export default function App() {
     setCurrentGradeId(result.nextGradeId);
     setPromotions((prev) => [...prev, result.record]);
     setActiveExam(result.session);
-    playMoveSound('end', soundEnabled);
+    playMoveSound('win', soundEnabled);
     notify(`已确认升级至 ${result.record.toGrade}，可继续挑战下一级`);
-  };
-
-  const handleImportFiles = async (files) => {
-    const added = [];
-    let failed = 0;
-    for (const file of files) {
-      try {
-        const text = await file.text();
-        const { games, errors } = parsePgnCollection(text);
-        failed += errors.length;
-        games.forEach((game, index) => {
-          added.push({
-            ...game,
-            id: `import-${Date.now()}-${index}-${game.id}`,
-            category: '本机导入',
-            levelTag: game.levelTag || file.name.replace(/\.(pgn|txt)$/i, ''),
-          });
-        });
-      } catch {
-        failed += 1;
-      }
-    }
-    if (added.length) {
-      setImportedGames((prev) => [...added, ...prev]);
-      notify(`已导入 ${added.length} 盘棋谱${failed ? `，${failed} 盘格式有误已跳过` : ''}`);
-    } else {
-      notify('未解析到有效棋谱，请检查 PGN 格式');
-    }
   };
 
   const examProfile = useMemo(() => ({
@@ -318,8 +340,9 @@ export default function App() {
     promotions,
     boardTheme,
     pieceSet,
+    soundEnabled,
     activeExam,
-  }), [currentGradeId, promotions, boardTheme, pieceSet, activeExam]);
+  }), [currentGradeId, promotions, boardTheme, pieceSet, soundEnabled, activeExam]);
 
   return (
     <div className="app-shell">
@@ -351,33 +374,20 @@ export default function App() {
         </nav>
 
         <div className="topbar-actions">
-          <label className="top-select-chip house-select-chip" title="选择学院，联动切换横幅与棋盘配色">
-            <Crown size={14} />
-            <select
-              aria-label="选择学院"
-              value={HOUSE_META[boardTheme] ? boardTheme : 'gryffindor'}
-              onChange={(e) => {
-                setBoardTheme(e.target.value);
-                setPieceSet('wizard');
-                notify(`已切换至${HOUSE_META[e.target.value].shortName}，棋子同步为魔法石像棋`);
-              }}
-            >
-              {Object.values(HOUSE_META).map((h) => (
-                <option key={h.id} value={h.id}>{h.shortName} {h.enName}</option>
-              ))}
-            </select>
-          </label>
-          <label className="top-select-chip grade-chip" title="选择当前级位，显示对应应升级的级别">
+          <span className="top-user-chip" title="当前登录选手（切换选手请退出登录）">
+            <UserRound size={14} /> {currentUser}
+          </span>
+          <label className="top-select-chip grade-chip" title="选择当前级位，切换对应考级页面">
             <ShieldCheck size={15} />
             <select
               aria-label="选择当前级位"
-              value={currentGradeId}
+              value={selectedLevelId}
               onChange={(e) => {
                 const id = e.target.value;
                 const lv = getLevel(id);
-                setCurrentGradeId(id);
                 setSelectedLevelId(id);
-                notify(`当前级位设为${lv.grade}，对应应升级为：${lv.nextGrade}`);
+                setCurrentGradeId(id);
+                notify(`已切换至${lv.grade}考级页面，目标升级：${lv.nextGrade}`);
               }}
             >
               {LEVELS.map((l) => (
@@ -385,17 +395,23 @@ export default function App() {
               ))}
             </select>
           </label>
-          <button type="button" className="top-icon-btn" onClick={() => setThemeOpen(true)} title="棋盘与棋子风格">
+          <button type="button" className="top-icon-btn" onClick={() => setThemeOpen(true)} title="学院与棋盘棋子风格">
             <Palette size={18} /><span>外观</span>
           </button>
           <button
             type="button"
             className="top-icon-btn icon-only"
             onClick={() => setSoundEnabled((v) => !v)}
-            title={soundEnabled ? '关闭走子音效' : '开启走子音效'}
+            title={soundEnabled ? '关闭咒语落子音效' : '开启咒语落子音效'}
             aria-label={soundEnabled ? '关闭走子音效' : '开启走子音效'}
           >
             {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
+          <button type="button" className="top-icon-btn icon-only" onClick={onOpenAdmin} title="后台管理" aria-label="后台管理">
+            <UserCog size={18} />
+          </button>
+          <button type="button" className="top-icon-btn icon-only" onClick={onLogout} title="退出登录 / 切换选手" aria-label="退出登录">
+            <LogOut size={18} />
           </button>
         </div>
       </header>
@@ -403,6 +419,7 @@ export default function App() {
       {tab === 'exam' && (
         <ExamView
           profile={examProfile}
+          studentName={currentUser}
           selectedLevelId={selectedLevelId}
           onSelectLevel={setSelectedLevelId}
           onStartExam={handleStartExam}
@@ -416,7 +433,7 @@ export default function App() {
               danger: true,
               onConfirm: () => {
                 setActiveExam((prev) => (prev ? resignExamSession(prev) : prev));
-                playMoveSound('end', soundEnabled);
+                playMoveSound('loss', soundEnabled);
               },
             });
           }}
@@ -425,7 +442,7 @@ export default function App() {
               if (!prev) return prev;
               const result = offerDraw(prev);
               notify(result.message);
-              if (result.accepted) playMoveSound('end', soundEnabled);
+              if (result.accepted) playMoveSound('draw', soundEnabled);
               return result.session;
             });
           }}
@@ -452,18 +469,15 @@ export default function App() {
           pieceSet={pieceSet}
           soundEnabled={soundEnabled}
           onOpenTheme={() => setThemeOpen(true)}
-          onNotify={notify}
         />
       )}
 
       {tab === 'study' && (
         <StudyView
           repositoryGames={repositoryGames}
-          importedGames={importedGames}
           loading={pgnLoading}
           boardTheme={boardTheme}
           pieceSet={pieceSet}
-          onImportFiles={handleImportFiles}
           onOpenTheme={() => setThemeOpen(true)}
           onNotify={notify}
         />
@@ -488,7 +502,10 @@ export default function App() {
           boardTheme={boardTheme}
           pieceSet={pieceSet}
           onChange={(patch) => {
-            if (patch.boardTheme) setBoardTheme(patch.boardTheme);
+            if (patch.boardTheme) {
+              setBoardTheme(patch.boardTheme);
+              setPieceSet('wizard');
+            }
             if (patch.pieceSet) setPieceSet(patch.pieceSet);
           }}
           onClose={() => setThemeOpen(false)}

@@ -19,6 +19,7 @@ export function ChessBoard({
   boardTheme = 'gryffindor',
   pieceSet = 'cburnett',
   lastMove = null,
+  showMoveArrow = false,
   showHints = true,
   label = '国际象棋棋盘',
 }) {
@@ -160,6 +161,45 @@ export function ChessBoard({
     >
       <div className="chess-board" role="grid" aria-label={label}>
         {squares}
+        {showMoveArrow && lastMove?.from && lastMove?.to && (() => {
+          const center = (sq) => {
+            const f = FILES.indexOf(sq[0]);
+            const r = Number(sq[1]);
+            const col = orientation === 'w' ? f : 7 - f;
+            const row = orientation === 'w' ? 8 - r : r - 1;
+            return [col * 100 + 50, row * 100 + 50];
+          };
+          const [x1, y1] = center(lastMove.from);
+          const [x2, y2] = center(lastMove.to);
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const ux = dx / len;
+          const uy = dy / len;
+          const endBack = 24;
+          const ex = x2 - ux * endBack;
+          const ey = y2 - uy * endBack;
+          const sx = x1 + ux * 12;
+          const sy = y1 + uy * 12;
+          const wing = 22;
+          const wingBase = 32;
+          const bx = ex - ux * wingBase;
+          const by = ey - uy * wingBase;
+          const p1 = `${bx - uy * wing},${by + ux * wing}`;
+          const p2 = `${bx + uy * wing},${by - ux * wing}`;
+          return (
+            <svg className="move-arrow-svg" viewBox="0 0 800 800" aria-hidden="true">
+              <defs>
+                <marker id="chess-arrow-head" markerWidth="4" markerHeight="4" refX="2.4" refY="2" orient="auto">
+                  <path d="M0,0 L4,2 L0,4 z" fill="#fbbf24" stroke="#451a03" strokeWidth="0.5" />
+                </marker>
+              </defs>
+              <line x1={sx} y1={sy} x2={ex - ux * 26} y2={ey - uy * 26} stroke="#451a03" strokeWidth="19" strokeLinecap="round" opacity="0.55" />
+              <line x1={sx} y1={sy} x2={ex - ux * 26} y2={ey - uy * 26} stroke="#fbbf24" strokeWidth="13" strokeLinecap="round" opacity="0.92" />
+              <polygon points={`${ex},${ey} ${p1} ${p2}`} fill="#fbbf24" stroke="#451a03" strokeWidth="4" strokeLinejoin="round" opacity="0.95" />
+            </svg>
+          );
+        })()}
       </div>
       {pendingPromotion && (
         <div className="board-overlay promotion-overlay" role="dialog" aria-label="选择升变棋子">

@@ -8,8 +8,8 @@ export function ThemeModal({ boardTheme, pieceSet, onChange, onClose }) {
       <section className="modal-card theme-modal" role="dialog" aria-modal="true" aria-labelledby="theme-title">
         <div className="modal-header">
           <div>
-            <p className="eyebrow">棋盘与棋子外观</p>
-            <h2 id="theme-title">选一套看得顺手的棋具</h2>
+            <p className="eyebrow">学院与棋盘棋子外观</p>
+            <h2 id="theme-title">选择学院与顺手的棋具</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭外观设置">
             <X size={20} />
@@ -36,7 +36,7 @@ export function ThemeModal({ boardTheme, pieceSet, onChange, onClose }) {
           </div>
         </div>
 
-        <h3 className="section-label">棋盘配色</h3>
+        <h3 className="section-label">学院选择（切换横幅背景、院训与棋盘配色）</h3>
         <div className="theme-grid">
           {BOARD_THEMES.map((theme) => (
             <button
