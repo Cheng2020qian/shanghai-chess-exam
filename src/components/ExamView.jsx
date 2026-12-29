@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   Award,
-  BookOpen,
   ChevronRight,
   Clock,
   Download,
@@ -61,10 +60,6 @@ function LevelRail({ selectedLevelId, onSelectLevel, profile }) {
             </button>
           );
         })}
-      </div>
-      <div className="rail-tip">
-        <BookOpen size={16} />
-        <p>正式升级线按图片“原级位升一级”表设置。练习可自由切换级位，不受当前级位限制。</p>
       </div>
     </aside>
   );

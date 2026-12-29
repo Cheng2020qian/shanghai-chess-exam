@@ -145,9 +145,7 @@ p { line-height: 1.65; }
 .level-item-main strong { font-size: 14px; }
 .level-item-main small { font-size: 11px; color: var(--ink-muted); }
 .passed-mini { color: var(--pine-mid); display: inline-flex; }
-.rail-tip { margin-top: 14px; padding: 11px; border-radius: 12px; background: var(--copper-soft); color: #78350f; display: flex; gap: 8px; font-size: 12px; }
-.rail-tip svg { flex-shrink: 0; margin-top: 2px; }
-.rail-tip p { margin: 0; font-size: 12px; line-height: 1.6; }
+
 
 .exam-main { min-width: 0; }
 .setup-stack { display: flex; flex-direction: column; gap: 18px; }
@@ -560,7 +558,6 @@ code { background: #e9e8ff; color: #4338ca; padding: 1px 5px; border-radius: 4px
   .top-select-chip select { max-width: 128px; font-size: 12px; }
   .level-rail { position: static; padding: 12px; }
   .level-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
-  .rail-tip { display: none; }
   .study-workspace { grid-template-columns: 1fr; }
   .library-panel { position: static; max-height: 280px; }
   .study-side { grid-column: auto; }
