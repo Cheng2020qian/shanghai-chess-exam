@@ -1,0 +1,51 @@
+[Event "巴黎歌剧院对局 · Opera Game"]
+[Site "沪上棋阶棋谱库"]
+[Date "1858.11.02"]
+[Round "1"]
+[White "Paul Morphy"]
+[Black "Brunswick & Isouard"]
+[Result "1-0"]
+[ECO "C41"]
+[Level "无级–5级"]
+[Notes "快速出子与开放线的典范：白方每一步都服务于发展子力，最后用后排车与轻子配合完成杀王。"]
+
+1. e4 e5 2. Nf3 {菲利多防御：黑方巩固 e5 兵，但出子略慢。} d6 3. d4 Bg4 4. dxe5
+{黑方用象换掉白马，给了白后理想的开放线路。} Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6
+{黑方跳马守住 d5，却没有注意白方已经在瞄准 b7。} 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5
+{经典战术弃子！Nxb5 撕开王前兵阵，迫使黑方防线崩溃。} cxb5 11. Bxb5+ Nbd7 12. O-O-O
+{白方长易位，最后一辆车直接投入 d 线，出子优势转为胜势。} Rd8 13. Rxd7 {弃车杀法第一步：清除挡路的黑马并引开防守子。} Rxd7 14.
+Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ {弃后引离！Qb8+ 逼黑马离开防守格，为 Rd8# 铺路。} Nxb8 17. Rd8#
+1-0
+
+[Event "不朽对局 · Immortal Game"]
+[Site "沪上棋阶棋谱库"]
+[Date "1851.06.21"]
+[Round "1"]
+[White "Adolf Anderssen"]
+[Black "Lionel Kieseritzky"]
+[Result "1-0"]
+[ECO "C33"]
+[Level "4级–2级"]
+[Notes "王翼弃兵历史上的巅峰名局。理解开放线、先手与双车弃子的长期补偿，而非只看子力得失。"]
+
+1. e4 e5 2. f4 {王翼弃兵：白方主动制造 e 线和 f 线压力。} exf4 3. Bc4 Qh4+ 4. Kf1 b5 5. Bxb5 Nf6
+6. Nf3 Qh6 7. d3 Nh5 8. Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 cxb5 12. h4 Qg6
+{h5 驱后并不断扩大空间，黑后虽然吃掉不少子，位置却很被动。} 13. h5 Qg5 14. Qf3 Ng8 15. Bxf4 Qf6 16. Nc3 Bc5
+17. Nd5 {Nd5 直接弃后诱敌，白方三个轻子开始围攻黑王。} Qxb2 18. Bd6 Bxg1 19. e5 Qxa1+
+{不朽对局的核心：白方已弃后、双车，甚至弃掉白马，所有子力都瞄准 e7/f7。} 20. Ke2 Na6 21. Nxg7+ Kd8 22. Qf6+ Nxf6
+23. Be7# {Qf6+ 弃后逼黑马回防，随后象走 e7 完成绝妙的双轻子杀王。} 1-0
+
+[Event "莱加尔弃后陷阱 · Legal Trap"]
+[Site "沪上棋阶棋谱库"]
+[Date "1750.01.01"]
+[Round "1"]
+[White "Légal de Kermeur"]
+[Black "Saint-Brieuc"]
+[Result "1-0"]
+[ECO "C50"]
+[Level "无级–8级"]
+[Notes "初学者必知的常见陷阱：黑方象牵马看似得子，实则白方有弃后连将杀的计算。"]
+
+1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 {Bg4 用象牵制 f3 马，是无级到 6 级最常见的局面之一。} 4. Nc3 g6 5.
+Nxe5 {Nxe5！故意弃后，引诱黑象吃掉 d1 的后。黑方必须先算清 Bxd1 的后果。} Bxd1 6. Bxf7+ Ke7
+{Bxf7+ 把黑王逼出，马后到 d5 一步杀。计算清楚比贪吃子更重要。} 7. Nd5# 1-0

@@ -1,0 +1,29 @@
+{
+  "updatedAt": "2026-12-29",
+  "collections": [
+    {
+      "id": "classic-tactics",
+      "title": "经典战术名局",
+      "file": "classic-tactics.pgn",
+      "category": "名局精讲",
+      "levelRange": "全级别",
+      "description": "歌剧院对局、不朽对局与莱加尔陷阱，训练开放线进攻和弃子直觉。"
+    },
+    {
+      "id": "openings-e4",
+      "title": "王兵开局主线库",
+      "file": "openings-e4.pgn",
+      "category": "开局主线",
+      "levelRange": "无级–4级",
+      "description": "意大利、西班牙与西西里三条主线，可替换为自己的开局备课棋谱。"
+    },
+    {
+      "id": "openings-d4",
+      "title": "后兵开局主线库",
+      "file": "openings-d4.pgn",
+      "category": "开局主线",
+      "levelRange": "无级–4级",
+      "description": "后翼弃兵拒后局、斯拉夫防御与伦敦体系三条主线，适合中高级别棋谱替换。"
+    }
+  ]
+}
