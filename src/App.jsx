@@ -34,7 +34,7 @@ import {
 } from './domain/exam.js';
 import { replayGame } from './domain/game.js';
 import { getOpeningBookMoves, parsePgnCollection, splitPgnGames } from './domain/pgn.js';
-import { chooseEngineMove, getProfileForOpponent } from './engine/stockfishClient.js';
+import { chooseEngineMove, getProfileForOpponent, preloadEngine } from './engine/stockfishClient.js';
 import { playMoveSound } from './utils/sound.js';
 import { getSessionUser, getStudentProfile, logoutStudent, saveStudentProfile } from './utils/profiles.js';
 
@@ -311,6 +311,12 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
   const aiPlyCount = activeExam?.game.moves.length || 0;
   const aiExamId = activeExam?.id;
 
+  // 页面进入后后台预热本地引擎，避免首局第一步临时下载编译 wasm
+  useEffect(() => {
+    const timer = setTimeout(() => { preloadEngine(); }, 600);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     if (!isAiTurn || !activeExam) return undefined;
     let cancelled = false;
@@ -328,7 +334,8 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
       profile,
       bookMoves,
     }).then(async (result) => {
-      const minDelay = 550;
+      // 保留极短落子辨识间隔（200ms），避免引擎秒算却人为等待造成“卡顿感”
+      const minDelay = 200;
       const waitMs = Math.max(0, minDelay - (Date.now() - startedAt));
       if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
       if (cancelled || !result?.move) return;

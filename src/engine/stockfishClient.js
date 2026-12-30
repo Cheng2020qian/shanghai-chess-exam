@@ -138,6 +138,11 @@ class StockfishClient {
 
 const client = new StockfishClient();
 
+// 预热引擎 worker 与 wasm，避免开局第一步才懒加载产生网络/编译等待（只设 Hash，不影响每步下发 profile）
+export function preloadEngine() {
+  return client.init().catch(() => null);
+}
+
 export async function chooseEngineMove({ initialFen, uciMoves, fen, profile, bookMoves = [], rng = Math.random }) {
   const chess = new Chess(fen);
   const allMoves = chess.moves({ verbose: true }).map((m) => `${m.from}${m.to}${m.promotion || ''}`);

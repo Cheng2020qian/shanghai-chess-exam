@@ -33,26 +33,7 @@ function roundTimeLabel(level, round) {
   return level.roundTimes[Math.min(round - 1, level.roundTimes.length - 1)] || '';
 }
 
-function FxDemoCard({ onPreview, compact = false }) {
-  return (
-    <section className={`card fx-demo-card${compact ? ' fx-demo-compact' : ''}`}>
-      <div className="fx-demo-head">
-        <Sparkles size={17} />
-        <div>
-          <strong>比赛结算魔法特效（Demo 预览）</strong>
-          <span>点击按钮即可查看对应咒语动画与配音效果</span>
-        </div>
-      </div>
-      <div className="fx-demo-buttons">
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => onPreview('win')}>预览胜利 · 守护神咒</button>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPreview('draw')}>预览和棋 · 时间转换</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => onPreview('loss')}>预览惜败 · 昏昏倒地</button>
-      </div>
-    </section>
-  );
-}
-
-function ExamSetup({ level, clockMinutes, onClockChange, onStart, activeSession, onResume, onPreviewFx }) {
+function ExamSetup({ level, clockMinutes, onClockChange, onStart, activeSession, onResume }) {
   return (
     <div className="setup-stack">
       {activeSession && activeSession.status !== 'promoted' && (
@@ -155,8 +136,6 @@ function ExamSetup({ level, clockMinutes, onClockChange, onStart, activeSession,
           <span>完成后须下满 {level.rounds} 盘且达到 {level.targetScore} 分，才可点击“确认升级”。切换级别请使用页面右上角的级位下拉框。</span>
         </div>
       </section>
-
-      <FxDemoCard onPreview={onPreviewFx} />
     </div>
   );
 }
@@ -447,10 +426,6 @@ export function ExamView({
               onStart={onStartExam}
               activeSession={session}
               onResume={() => handleSelectLevel(session.levelId)}
-              onPreviewFx={(kind) => openFx(kind, {
-                scoreText: '特效演示',
-                reasonText: '正式对局每轮结束时会自动播放对应胜负结算动画',
-              })}
             />
           )}
 
@@ -572,8 +547,6 @@ export function ExamView({
                   </div>
                   <p className="tiny-note">完成 {completedRounds}/{level.rounds} 盘。每盘胜 1 分、和 0.5 分、负 0 分；超时判负。</p>
                 </section>
-
-                <FxDemoCard compact onPreview={(kind) => openFx(kind, { scoreText: '特效演示', reasonText: '预览模式不影响当前比赛成绩' })} />
 
                 {matchingSession.status === 'round-review' ? (
                   <div className="card side-card">

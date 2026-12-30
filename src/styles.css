@@ -596,15 +596,6 @@ code { background: #e9e8ff; color: #4338ca; padding: 1px 5px; border-radius: 4px
 /* 顶栏当前选手 */
 .top-user-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: #1e1b4b; color: #fde68a; font-size: 12px; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* 结算魔法特效 Demo 卡片 */
-.fx-demo-card { padding: 18px 22px; border: 1px solid #ddd6fe; background: linear-gradient(120deg, #f5f3ff 0%, #ffffff 100%); }
-.fx-demo-head { display: flex; align-items: center; gap: 10px; color: #5b21b6; margin-bottom: 12px; }
-.fx-demo-head strong { display: block; font-size: 14px; color: #2e1065; }
-.fx-demo-head span { display: block; font-size: 12px; color: var(--ink-muted); }
-.fx-demo-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-.fx-demo-compact { padding: 12px 14px; box-shadow: none; }
-.fx-demo-compact .fx-demo-buttons .btn { font-size: 11px; padding: 5px 8px; }
-
 /* 胜负和魔法结算特效覆盖层 */
 .spell-fx-backdrop { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(7, 5, 22, 0.86); backdrop-filter: blur(6px); animation: fxFadeIn 0.35s ease-out; }
 .spell-fx-card { position: relative; width: min(560px, 94vw); border-radius: 26px; padding: 18px 28px 28px; text-align: center; color: #fff; overflow: hidden; background: radial-gradient(circle at 50% 20%, rgba(56,189,248,0.2), rgba(15,12,38,0.97) 62%); border: 1px solid rgba(186,230,253,0.4); box-shadow: 0 30px 90px rgba(0,0,0,0.65); animation: fxCardIn 0.55s cubic-bezier(0.2, 1.2, 0.4, 1); }
