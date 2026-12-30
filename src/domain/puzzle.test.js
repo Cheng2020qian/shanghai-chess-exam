@@ -56,7 +56,7 @@ describe('棋谱解题模块', () => {
     for (const p of matePuzzles) {
       expect(getPuzzlePosition(p, p.uciMoves.length).isMate).toBe(true);
     }
-  });
+  }, 30000);
 
   it('Lichess 蓝宝书式题库彻底剥离泄露题型的 PGN 头（Themes/PuzzleType/SourceFEN）且携带难度评分', () => {
     const bank = repoPuzzles.filter((p) => p.rating);

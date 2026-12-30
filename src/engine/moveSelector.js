@@ -37,8 +37,9 @@ export function pickCandidateMove({ candidates, allMoves, bookMoves = [], profil
   if (profile.multiPv <= 1 || !profile.temperatureCp) return bestMove;
 
   const bestScore = Math.max(...legalCandidates.map(normalizeScore));
+  const floor = -Math.abs(profile.maxDropCp || 2500);
   const weights = legalCandidates.map((candidate) => {
-    const delta = Math.max(-2500, normalizeScore(candidate) - bestScore);
+    const delta = Math.max(floor, normalizeScore(candidate) - bestScore);
     return Math.exp(delta / profile.temperatureCp);
   });
   const total = weights.reduce((sum, weight) => sum + weight, 0);
@@ -48,6 +49,34 @@ export function pickCandidateMove({ candidates, allMoves, bookMoves = [], profil
     if (cursor <= 0) return legalCandidates[i].move;
   }
   return bestMove;
+}
+
+// 人类失误混合模型：大多数时候走评估最优着；按 slipRate 触发“漏算失误”，
+// 从候选池里挑选损失在 [minLossCp, maxLossCp] 内的着法（对应丢兵/漏牵制/漏击双等常见失误，而非随手乱走），损失越小越常被选中。
+export function pickHumanLikeMove(candidates, profile, rng = Math.random) {
+  const list = (candidates || []).filter((c) => c && c.move);
+  if (!list.length) return null;
+  const bestScore = Math.max(...list.map(normalizeScore));
+  const scored = list.map((c) => ({ move: c.move, loss: Math.max(0, bestScore - normalizeScore(c)) }));
+  const best = scored.reduce((min, item) => (item.loss < min.loss ? item : min), scored[0]).move;
+
+  const slipRate = Number.isFinite(profile.slipRate) ? profile.slipRate : 0;
+  if (rng() >= slipRate) return best;
+
+  const minLoss = Number.isFinite(profile.minLossCp) ? profile.minLossCp : 80;
+  const maxLoss = Number.isFinite(profile.maxLossCp) ? profile.maxLossCp : 520;
+  let pool = scored.filter((s) => s.loss >= minLoss && s.loss <= maxLoss);
+  if (!pool.length) pool = scored.filter((s) => s.loss >= minLoss);
+  if (!pool.length) return best;
+
+  const weights = pool.map((s) => 1 / (1 + s.loss / 140));
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  let cursor = rng() * total;
+  for (let i = 0; i < pool.length; i++) {
+    cursor -= weights[i];
+    if (cursor <= 0) return pool[i].move;
+  }
+  return pool[pool.length - 1].move;
 }
 
 const PIECE_VALUE = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };

@@ -26,8 +26,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 15,
     band: 0,
-    opponentRating: 820,
-    opponentSpread: 110,
+    opponentRating: 1000,
+    opponentSpread: 60,
     openingFocus: '王兵开局与基本子力走法、王的保护、一步杀与避免白送棋子',
   },
   {
@@ -44,8 +44,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 15,
     band: 1,
-    opponentRating: 920,
-    opponentSpread: 120,
+    opponentRating: 1080,
+    opponentSpread: 60,
     openingFocus: '中心控制、出子顺序、王车易位与简单战术（击双、牵制）',
   },
   {
@@ -62,8 +62,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 15,
     band: 2,
-    opponentRating: 1010,
-    opponentSpread: 125,
+    opponentRating: 1150,
+    opponentSpread: 65,
     openingFocus: '常见开局结构、子力协调、简单杀王组合与残局基础',
   },
   {
@@ -80,8 +80,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 15,
     band: 3,
-    opponentRating: 1100,
-    opponentSpread: 130,
+    opponentRating: 1220,
+    opponentSpread: 70,
     openingFocus: '意大利、西班牙等开放布局，战术组合与中局子力兑换',
   },
   {
@@ -98,8 +98,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 15,
     band: 4,
-    opponentRating: 1200,
-    opponentSpread: 135,
+    opponentRating: 1290,
+    opponentSpread: 70,
     openingFocus: '开局基本阵型、兵型结构、叠兵弱点与战术连续性',
   },
   {
@@ -116,8 +116,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 15,
     band: 5,
-    opponentRating: 1300,
-    opponentSpread: 140,
+    opponentRating: 1370,
+    opponentSpread: 75,
     openingFocus: '后兵开局体系、空间争夺、弃子战术计算与王兵残局',
   },
   {
@@ -134,8 +134,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 25,
     band: 6,
-    opponentRating: 1410,
-    opponentSpread: 150,
+    opponentRating: 1470,
+    opponentSpread: 85,
     openingFocus: '主变分支理解、子力位置优劣、引离/闪击组合与优势残局转化',
   },
   {
@@ -152,8 +152,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 25,
     band: 7,
-    opponentRating: 1530,
-    opponentSpread: 160,
+    opponentRating: 1570,
+    opponentSpread: 90,
     openingFocus: '体系化开局、局面性弃子判断、子力穿透与多步战术防守',
   },
   {
@@ -170,8 +170,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 25,
     band: 8,
-    opponentRating: 1660,
-    opponentSpread: 170,
+    opponentRating: 1670,
+    opponentSpread: 90,
     openingFocus: '尖锐主变、动态兵型、精确计算与复杂中局转换',
   },
   {
@@ -188,8 +188,8 @@ const LEVEL_DEFINITIONS = [
     clockMinutes: 25,
     defaultClockMinutes: 25,
     band: 9,
-    opponentRating: 1800,
-    opponentSpread: 180,
+    opponentRating: 1750,
+    opponentSpread: 85,
     openingFocus: '完整开局准备、深度战术计算、战略弱点施压与技术性残局',
   },
 ];
@@ -200,26 +200,14 @@ export const GRADE_LABELS = Object.fromEntries([
 ]);
 
 export const LEVELS = LEVEL_DEFINITIONS.map((item) => {
-  const lo = item.opponentRating - Math.round(item.opponentSpread * 0.6);
-  const hi = item.opponentRating + Math.round(item.opponentSpread * 0.6);
-  const baseProfiles = [
-    { skill: 0, depth: 1, multiPv: 6, temperatureCp: 420, blunderRate: 0.2, bookChance: 0.5 },
-    { skill: 0, depth: 2, multiPv: 6, temperatureCp: 300, blunderRate: 0.15, bookChance: 0.48 },
-    { skill: 2, depth: 3, multiPv: 5, temperatureCp: 220, blunderRate: 0.11, bookChance: 0.45 },
-    { skill: 4, depth: 3, multiPv: 5, temperatureCp: 165, blunderRate: 0.075, bookChance: 0.42 },
-    { skill: 6, depth: 4, multiPv: 4, temperatureCp: 120, blunderRate: 0.05, bookChance: 0.38 },
-    { skill: 8, depth: 5, multiPv: 4, temperatureCp: 88, blunderRate: 0.032, bookChance: 0.36 },
-    { skill: 11, depth: 6, multiPv: 3, temperatureCp: 60, blunderRate: 0.02, bookChance: 0.34 },
-    { skill: 14, depth: 8, multiPv: 3, temperatureCp: 40, blunderRate: 0.012, bookChance: 0.32 },
-    { skill: 17, depth: 10, multiPv: 2, temperatureCp: 24, blunderRate: 0.006, bookChance: 0.3 },
-    { skill: 20, depth: 12, multiPv: 1, temperatureCp: 10, blunderRate: 0.002, bookChance: 0.28 },
-  ];
+  // 与 tournament.js 实际对手分生成范围严格一致：base ± spread ± 24（i%5 偏移）
+  const lo = item.opponentRating - item.opponentSpread - 24;
+  const hi = item.opponentRating + item.opponentSpread + 24;
   return {
     ...item,
     nextGrade: GRADE_LABELS[item.nextGradeId],
     venue: SOURCE_META.venues[item.venueKey],
     aiRangeLabel: `${lo}–${hi}`,
-    aiProfileBase: baseProfiles[item.band],
   };
 });
 

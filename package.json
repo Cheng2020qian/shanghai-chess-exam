@@ -11,7 +11,8 @@
     "test": "vitest run",
     "generate:pgn": "node scripts/generate-pgn.mjs",
     "generate:puzzles": "node scripts/generate-puzzles.mjs",
-    "import:puzzles": "node scripts/import-puzzle-bank.mjs"
+    "import:puzzles": "node scripts/import-puzzle-bank.mjs",
+    "calibrate:ai": "node scripts/calibrate-opponents.mjs validate"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

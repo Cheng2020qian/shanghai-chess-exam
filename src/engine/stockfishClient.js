@@ -1,21 +1,8 @@
-import { chooseFallbackMove, pickCandidateMove } from './moveSelector.js';
+import { chooseFallbackMove, pickCandidateMove, pickHumanLikeMove } from './moveSelector.js';
+import { getProfileForOpponent } from './aiCalibration.js';
 import { Chess } from 'chess.js';
 
-export function getProfileForOpponent(level, opponentRating) {
-  const base = level.aiProfileBase;
-  const delta = opponentRating - level.opponentRating;
-  const factor = Math.max(0.78, Math.min(1.24, 1 + delta / 650));
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  return {
-    skill: Math.round(clamp(base.skill + delta / 90, 0, 20)),
-    depth: Math.round(clamp(base.depth + delta / 300, 1, 14)),
-    multiPv: base.multiPv,
-    temperatureCp: Math.round(clamp(base.temperatureCp / factor, 8, 520)),
-    blunderRate: Number(clamp(base.blunderRate / factor, 0.001, 0.25).toFixed(3)),
-    bookChance: base.bookChance,
-    moveTimeMs: level.band <= 5 ? 950 : 1900,
-  };
-}
+export { getProfileForOpponent };
 
 class StockfishClient {
   constructor() {
@@ -60,7 +47,7 @@ class StockfishClient {
         if (line.includes('uciok')) {
           clearTimeout(timer);
           this.listeners.delete(onLine);
-          this.worker?.postMessage('setoption name UCI_LimitStrength value false');
+          this.worker?.postMessage('setoption name Hash value 16');
           resolve(true);
         }
       };
@@ -73,7 +60,7 @@ class StockfishClient {
     return this.readyPromise;
   }
 
-  search({ initialFen, uciMoves, fen, profile }) {
+  search({ initialFen, uciMoves, profile }) {
     const task = async () => {
       try {
         await this.init();
@@ -130,8 +117,10 @@ class StockfishClient {
 
         this.listeners.add(onLine);
         const send = (command) => this.worker?.postMessage(command);
+        send('setoption name UCI_LimitStrength value false');
         send(`setoption name Skill Level value ${profile.skill}`);
         send(`setoption name MultiPV value ${profile.multiPv}`);
+        if (!uciMoves?.length) send('ucinewgame');
         const positionPrefix = initialFen && initialFen !== new Chess().fen()
           ? `position fen ${initialFen}`
           : 'position startpos';
@@ -154,20 +143,26 @@ export async function chooseEngineMove({ initialFen, uciMoves, fen, profile, boo
   const allMoves = chess.moves({ verbose: true }).map((m) => `${m.from}${m.to}${m.promotion || ''}`);
   if (!allMoves.length) return { move: null, source: 'none' };
 
-  const result = await client.search({ initialFen, uciMoves, fen, profile });
+  const result = await client.search({ initialFen, uciMoves, profile });
   if (result && (result.bestmove || result.candidates.length)) {
+    const humanMove = pickHumanLikeMove(result.candidates, profile, rng) || result.bestmove;
     const move = pickCandidateMove({
-      candidates: result.candidates,
+      candidates: humanMove ? [{ move: humanMove, cp: 0 }] : [],
       allMoves,
       bookMoves,
-      profile,
+      profile: { bookChance: profile.bookChance || 0, blunderRate: 0, multiPv: 1, temperatureCp: 0 },
       rng,
     });
     if (move) {
-      return { move, source: move !== result.bestmove ? 'stockfish-varied' : 'stockfish' };
+      return { move, source: move !== result.bestmove ? 'human-model' : 'stockfish' };
     }
   }
 
-  const fallback = chooseFallbackMove({ fen, profile, rng, bookMoves });
+  const fallback = chooseFallbackMove({
+    fen,
+    profile: { ...profile, multiPv: 3, blunderRate: 0.12 },
+    rng,
+    bookMoves,
+  });
   return { move: fallback, source: 'fallback' };
 }

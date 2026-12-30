@@ -121,7 +121,7 @@ function ExamSetup({ level, clockMinutes, onClockChange, onStart, activeSession,
               <span key={index} className={index <= level.band ? 'filled' : ''} />
             ))}
           </div>
-          <p>高等级更侧重连续深度计算；低等级保留常见漏算和机会型失误。棋力区间为练习参考值，非官方标定。</p>
+          <p>对手强度已通过本地引擎自对弈标定：棋力越低的对手漏看与误算越多，越高级计算越稳定。参考棋力为练习标定值（非官方等级分），同组对手有强有弱，瑞士编排会让积分相近者相遇。</p>
           <p className="opening-focus"><Sparkles size={15} /> 考查重点：{level.openingFocus}</p>
         </div>
 
