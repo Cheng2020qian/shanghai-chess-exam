@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Crown, LogOut, Palette, ShieldCheck, UserCog, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { Crown, LogOut, Palette, ShieldCheck, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { ExamView } from './components/ExamView.jsx';
 import { StudyView } from './components/StudyView.jsx';
 import { RulesView } from './components/RulesView.jsx';
@@ -37,6 +37,7 @@ import { getOpeningBookMoves, parsePgnCollection, splitPgnGames } from './domain
 import { chooseEngineMove, getProfileForOpponent, preloadEngine } from './engine/stockfishClient.js';
 import { playMoveSound } from './utils/sound.js';
 import { getSessionUser, getStudentProfile, logoutStudent, saveStudentProfile } from './utils/profiles.js';
+import { clearAdminHash, isAdminEntry } from './utils/adminEntry.js';
 
 const BASE = import.meta.env.BASE_URL || './';
 
@@ -83,13 +84,23 @@ function soundKindForMove(game, move) {
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(() => getSessionUser());
-  const [adminOpen, setAdminOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(() => isAdminEntry());
   const [profileVersion, setProfileVersion] = useState(0);
+
+  // 浏览器地址栏切换到 #admin 时也可直接进入后台
+  useEffect(() => {
+    const syncAdminEntry = () => {
+      if (isAdminEntry()) setAdminOpen(true);
+    };
+    window.addEventListener('hashchange', syncAdminEntry);
+    return () => window.removeEventListener('hashchange', syncAdminEntry);
+  }, []);
 
   if (adminOpen) {
     return (
       <AdminView
         onClose={() => {
+          clearAdminHash();
           setAdminOpen(false);
           setProfileVersion((v) => v + 1);
         }}
@@ -102,7 +113,6 @@ export default function App() {
     return (
       <LoginScreen
         onLogin={(name) => setCurrentUser(name)}
-        onOpenAdmin={() => setAdminOpen(true)}
       />
     );
   }
@@ -111,7 +121,6 @@ export default function App() {
     <MainApp
       key={`${currentUser}:${profileVersion}`}
       currentUser={currentUser}
-      onOpenAdmin={() => setAdminOpen(true)}
       onLogout={() => {
         logoutStudent();
         setCurrentUser(null);
@@ -120,7 +129,7 @@ export default function App() {
   );
 }
 
-function MainApp({ currentUser, onOpenAdmin, onLogout }) {
+function MainApp({ currentUser, onLogout }) {
   const [initial] = useState(() => buildInitialState(currentUser));
   const [tab, setTab] = useState('exam');
   const [selectedLevelId, setSelectedLevelId] = useState(initial.activeExam?.levelId || initial.currentGradeId || 'none');
@@ -506,9 +515,6 @@ function MainApp({ currentUser, onOpenAdmin, onLogout }) {
             aria-label={soundEnabled ? '关闭走子音效' : '开启走子音效'}
           >
             {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-          </button>
-          <button type="button" className="top-icon-btn icon-only" onClick={onOpenAdmin} title="后台管理" aria-label="后台管理">
-            <UserCog size={18} />
           </button>
           <button type="button" className="top-icon-btn icon-only" onClick={onLogout} title="退出登录 / 切换选手" aria-label="退出登录">
             <LogOut size={18} />

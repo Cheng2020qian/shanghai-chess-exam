@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Crown, Lock, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
+import { Crown, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { listStudents, loginStudent } from '../utils/profiles.js';
 import { GRADE_LABELS } from '../domain/levels.js';
 
-export function LoginScreen({ onLogin, onOpenAdmin }) {
+export function LoginScreen({ onLogin }) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [existing] = useState(() => listStudents());
@@ -82,9 +82,6 @@ export function LoginScreen({ onLogin, onOpenAdmin }) {
 
           <div className="login-footer-row">
             <span><ShieldCheck size={14} style={{ verticalAlign: '-2px', marginRight: 4 }} />档案保存在本机浏览器</span>
-            <button type="button" className="login-admin-link" onClick={onOpenAdmin}>
-              <Lock size={13} style={{ verticalAlign: '-2px', marginRight: 3 }} /> 后台管理
-            </button>
           </div>
         </section>
       </div>

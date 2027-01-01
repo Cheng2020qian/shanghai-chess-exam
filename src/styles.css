@@ -694,7 +694,6 @@ body.fullscreen-lock { overflow: hidden; }
 .login-chip strong { font-size: 13px; color: #312e81; }
 .login-chip span { font-size: 11px; color: var(--ink-muted); }
 .login-footer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 20px; font-size: 11px; color: var(--ink-muted); flex-wrap: wrap; }
-.login-admin-link { border: 0; background: transparent; color: #4f46e5; font-weight: 700; cursor: pointer; font-size: 12px; }
 
 /* 后台管理页 */
 .admin-gate-page { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 30% 20%, #312e81, #0f0c29); }
