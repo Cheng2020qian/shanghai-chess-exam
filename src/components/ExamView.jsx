@@ -7,6 +7,7 @@ import {
   Flag,
   Handshake,
   MapPin,
+  Maximize2,
   Palette,
   RefreshCw,
   RotateCcw,
@@ -15,6 +16,7 @@ import {
   Swords,
   Trophy,
   Users,
+  X,
 } from 'lucide-react';
 import { BOARD_THEMES, getLevel, HOUSE_META, SOURCE_META } from '../domain/levels.js';
 import { buildPgnFromGame, formatClock, replayGame } from '../domain/game.js';
@@ -22,6 +24,7 @@ import { canConfirmPromotion, getExamScore } from '../domain/exam.js';
 import { getPlayerMap, getStandings, getStudentPairing, STUDENT_ID } from '../domain/tournament.js';
 import { ChessBoard, pieceSrc } from './ChessBoard.jsx';
 import { SpellResultOverlay } from './SpellResultOverlay.jsx';
+import { useBoardFullscreen } from './useBoardFullscreen.js';
 import { downloadText, copyText } from '../utils/files.js';
 
 function scoreLabel(score) {
@@ -351,6 +354,7 @@ export function ExamView({
   const [flipped, setFlipped] = useState(false);
   const [pgnPreview, setPgnPreview] = useState(null);
   const [fxOverlay, setFxOverlay] = useState(null);
+  const { fullscreen, toggle: toggleFullscreen, exit: exitFullscreen } = useBoardFullscreen();
 
   const openFx = (kind, extra = {}) => {
     setFxOverlay({ kind, key: Date.now(), ...extra });
@@ -443,7 +447,18 @@ export function ExamView({
 
           {matchingSession && (matchingSession.status === 'playing' || matchingSession.status === 'round-review') && (
             <div className="arena-layout">
-              <div className="board-column">
+              <div className={`board-column${fullscreen ? ' board-fullscreen-mode' : ''}`}>
+                {fullscreen && (
+                  <button
+                    type="button"
+                    className="board-fullscreen-close"
+                    onClick={exitFullscreen}
+                    aria-label="退出全屏"
+                    title="退出全屏 (Esc)"
+                  >
+                    <X size={20} />
+                  </button>
+                )}
                 <PlayerStrip
                   name={topColor === game.playerColor ? `${studentName}（我）` : game.opponentName}
                   subtitle={topColor === game.playerColor
@@ -497,6 +512,14 @@ export function ExamView({
                   </button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenTheme}>
                     <Palette size={15} /> 棋具风格
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={toggleFullscreen}
+                    aria-label={fullscreen ? '退出全屏' : '全屏显示棋盘'}
+                  >
+                    <Maximize2 size={15} /> {fullscreen ? '退出全屏' : '全屏'}
                   </button>
                 </div>
 

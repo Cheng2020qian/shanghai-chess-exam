@@ -10,6 +10,24 @@ export function pieceSrc(pieceSet, color, type) {
   return `${base}pieces/${pieceSet}/${color}${type.toUpperCase()}.svg`;
 }
 
+// 白方视角：8 行在上、a 列在左；黑方视角整体旋转 180°：1 行在上、h 列在左
+export function boardRows(orientation) {
+  return orientation === 'w' ? RANKS : [...RANKS].reverse();
+}
+
+export function boardCols(orientation) {
+  return orientation === 'w' ? FILES : [...FILES].reverse();
+}
+
+// 格子中心在 800×800 SVG 坐标系中的位置，与棋盘渲染方向共用同一套行列换算
+export function squareCenter(square, orientation) {
+  const f = FILES.indexOf(square[0]);
+  const r = Number(square[1]);
+  const col = orientation === 'w' ? f : 7 - f;
+  const row = orientation === 'w' ? 8 - r : r - 1;
+  return [col * 100 + 50, row * 100 + 50];
+}
+
 export function ChessBoard({
   fen,
   onMove,
@@ -43,8 +61,8 @@ export function ChessBoard({
     [selected, chess],
   );
 
-  const rows = orientation === 'w' ? [...RANKS].reverse() : RANKS;
-  const cols = orientation === 'w' ? FILES : [...FILES].reverse();
+  const rows = boardRows(orientation);
+  const cols = boardCols(orientation);
 
   const tryMove = (from, to, promotion) => {
     const candidates = chess.moves({ square: from, verbose: true }).filter((m) => m.to === to);
@@ -162,15 +180,8 @@ export function ChessBoard({
       <div className="chess-board" role="grid" aria-label={label}>
         {squares}
         {showMoveArrow && lastMove?.from && lastMove?.to && (() => {
-          const center = (sq) => {
-            const f = FILES.indexOf(sq[0]);
-            const r = Number(sq[1]);
-            const col = orientation === 'w' ? f : 7 - f;
-            const row = orientation === 'w' ? 8 - r : r - 1;
-            return [col * 100 + 50, row * 100 + 50];
-          };
-          const [x1, y1] = center(lastMove.from);
-          const [x2, y2] = center(lastMove.to);
+          const [x1, y1] = squareCenter(lastMove.from, orientation);
+          const [x2, y2] = squareCenter(lastMove.to, orientation);
           const dx = x2 - x1;
           const dy = y2 - y1;
           const len = Math.hypot(dx, dy) || 1;

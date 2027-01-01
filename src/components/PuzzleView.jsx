@@ -5,12 +5,15 @@ import {
   ChevronRight,
   Eye,
   Lightbulb,
+  Maximize2,
   RotateCcw,
   Swords,
   Trophy,
+  X,
 } from 'lucide-react';
 import { ChessBoard } from './ChessBoard.jsx';
 import { MagicHeroBanner } from './MagicHeroBanner.jsx';
+import { useBoardFullscreen } from './useBoardFullscreen.js';
 import { applyPuzzleSolutionStep, evaluatePuzzleMove, getPuzzlePosition } from '../domain/puzzle.js';
 import { playMoveSound } from '../utils/sound.js';
 
@@ -51,6 +54,7 @@ function PuzzlePlayer({ puzzle, index, total, solvedStatus, onSolved, onPrev, on
   const [hintText, setHintText] = useState('');
   const [usedHint, setUsedHint] = useState(false);
   const [flipped, setFlipped] = useState(false);
+  const { fullscreen, toggle: toggleFullscreen, exit: exitFullscreen } = useBoardFullscreen();
   const timerRef = useRef(null);
   const usedHintRef = useRef(false);
   usedHintRef.current = usedHint;
@@ -152,7 +156,18 @@ function PuzzlePlayer({ puzzle, index, total, solvedStatus, onSolved, onPrev, on
 
   return (
     <div className="puzzle-player-layout">
-      <div className="board-column">
+      <div className={`board-column${fullscreen ? ' board-fullscreen-mode' : ''}`}>
+        {fullscreen && (
+          <button
+            type="button"
+            className="board-fullscreen-close"
+            onClick={exitFullscreen}
+            aria-label="退出全屏"
+            title="退出全屏 (Esc)"
+          >
+            <X size={20} />
+          </button>
+        )}
         {stripFor(topColor, false)}
         <ChessBoard
           fen={position.fen}
@@ -173,6 +188,14 @@ function PuzzlePlayer({ puzzle, index, total, solvedStatus, onSolved, onPrev, on
             <RotateCcw size={15} /> 翻转棋盘
           </button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenTheme}>棋盘与棋子风格</button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={toggleFullscreen}
+            aria-label={fullscreen ? '退出全屏' : '全屏显示棋盘'}
+          >
+            <Maximize2 size={15} /> {fullscreen ? '退出全屏' : '全屏'}
+          </button>
         </div>
 
         <div className="puzzle-action-bar card">
